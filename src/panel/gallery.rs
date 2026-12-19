@@ -1,5 +1,5 @@
 use super::*;
-use crate::studio::catalog::{Browse, COUNT, FILES, GROUPS};
+use crate::studio::catalog::{Browse, COUNT, FILES, groups};
 use glifo::settings::{FPS, PITCH};
 
 impl Panel {
@@ -13,7 +13,14 @@ impl Panel {
             self.catalog_key = Some(key);
             self.thumbs.extend(cat.visible().map(|e| e.poster()));
         }
-        c.label(Area(28, 91, 208, 46), "Wallpapers", 32, TEXT, DT_LEFT, true);
+        c.label(
+            Area(28, 91, 208, 46),
+            t::wallpapers(),
+            32,
+            TEXT,
+            DT_LEFT,
+            true,
+        );
         let input = Area(332, 95, 270, 37);
         let search = Action::Browse(Browse::Search);
         self.hits.push((
@@ -36,7 +43,7 @@ impl Panel {
         let label = if cat.focus {
             format!("{}|", cat.query)
         } else if cat.query.is_empty() {
-            "Buscar wallpaper".into()
+            t::search().into()
         } else {
             cat.query.clone()
         };
@@ -86,9 +93,9 @@ impl Panel {
         c.label(
             Area(661, 95, 116, 37),
             if d.busy() {
-                "Importando…"
+                t::importing()
             } else {
-                "Importar mídia"
+                t::import_media()
             },
             15,
             TEXT,
@@ -115,7 +122,7 @@ impl Panel {
             }
             c.label(
                 r,
-                GROUPS[i],
+                groups()[i],
                 14,
                 if on { ACCENT } else { MUTED },
                 DT_CENTER,
@@ -126,9 +133,9 @@ impl Panel {
         let first = cat.page * COUNT;
         let last = (first + COUNT).min(total);
         let range = if total == 0 {
-            "0 itens".into()
+            t::no_items().into()
         } else {
-            format!("{}–{last} de {total}", first + 1)
+            t::item_range(first + 1, last, total)
         };
         c.label(Area(571, 150, 126, 30), &range, 13, MUTED, DT_RIGHT, false);
         for (x, dir, glyph) in [(712, -1, '\u{e76b}'), (749, 1, '\u{e76c}')] {
@@ -157,7 +164,7 @@ impl Panel {
             c.icon(Area(28, 365, 752, 50), '\u{e721}', 32, MUTED);
             c.label(
                 Area(28, 427, 752, 36),
-                "Nenhum wallpaper encontrado",
+                t::no_matches(),
                 22,
                 TEXT,
                 DT_CENTER,
@@ -165,7 +172,7 @@ impl Panel {
             );
             c.label(
                 Area(28, 466, 752, 28),
-                "Tente outra busca ou importe uma imagem, GIF ou vídeo.",
+                t::search_hint(),
                 15,
                 MUTED,
                 DT_CENTER,
@@ -220,7 +227,7 @@ impl Panel {
                 if e.group == FILES {
                     ".glifo"
                 } else {
-                    GROUPS[e.group]
+                    groups()[e.group]
                 },
                 13,
                 MUTED,
@@ -244,15 +251,15 @@ impl Panel {
         self.preview(c.dc, frame);
         let active = screen.active() == Some(screen.draft);
         let status = if screen.paused {
-            "EM PAUSA"
+            t::paused_upper()
         } else if d.spanning() {
-            "PANORAMA ATIVO"
+            t::panorama_upper()
         } else if screen.sleeping && active {
-            "PAUSA AUTOMÁTICA"
+            t::auto_paused()
         } else if active {
-            "EM REPRODUÇÃO"
+            t::playing_upper()
         } else {
-            "PRÉVIA"
+            t::preview_upper()
         };
         let ink = if active && !screen.paused && !screen.sleeping {
             LIVE
@@ -293,25 +300,21 @@ impl Panel {
         for (i, (glyph, title, value)) in [
             (
                 '\u{e7f4}',
-                "Destino",
-                format!("Tela {} · {}×{}", m.number, m.width, m.height),
+                t::target(),
+                t::display_size(m.number, m.width, m.height),
             ),
             (
                 '\u{e80a}',
-                "Grade ASCII",
-                format!(
-                    "{} × {} células",
-                    m.width / pitch,
-                    m.height / (pitch * 3 / 2)
-                ),
+                t::grid(),
+                t::cells(m.width / pitch, m.height / (pitch * 3 / 2)),
             ),
             (
                 '\u{e916}',
-                "Reprodução",
+                t::playback(),
                 format!(
                     "{} FPS   ·   {}",
                     FPS[cfg.fps],
-                    ["0,5×", "1×", "2×"][cfg.speed]
+                    [t::half_speed(), "1×", "2×"][cfg.speed]
                 ),
             ),
         ]
@@ -328,20 +331,20 @@ impl Panel {
             c.label(Area(945, y, 163, 32), &value, 13, TEXT, DT_RIGHT, false);
         }
         let detail = Action::Browse(Browse::Detail);
-        self.button(c, Area(828, 500, 280, 41), "Personalizar", detail, false);
+        self.button(c, Area(828, 500, 280, 41), t::customize(), detail, false);
         c.icon(Area(881, 500, 29, 41), '\u{e9e9}', 17, ACCENT);
         if !d.busy() {
             self.button(
                 c,
                 Area(828, 551, 134, 35),
-                "Abrir .glifo",
+                t::open_clip(),
                 Action::Open,
                 false,
             );
             self.button(
                 c,
                 Area(972, 551, 136, 35),
-                "Mídia + estilo",
+                t::media_style(),
                 Action::Recipe,
                 false,
             );

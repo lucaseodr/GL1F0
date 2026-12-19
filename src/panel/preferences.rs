@@ -7,7 +7,7 @@ impl Panel {
         let p = &d.daily;
         c.label(
             Area(36, 94, 568, 48),
-            "Preferências",
+            t::preferences(),
             32,
             TEXT,
             DT_LEFT,
@@ -16,53 +16,41 @@ impl Panel {
         c.round(Area(549, 113, 7, 7), 4, LIVE);
         c.label(
             Area(565, 102, 216, 29),
-            "Salvamento automático",
+            t::autosave(),
             14,
             MUTED,
             DT_LEFT,
             false,
         );
         let options = [
-            (
-                Login,
-                "Iniciar com o Windows",
-                "Abre na bandeja quando há cenas para restaurar.",
-                p.login,
-                '\u{e7e8}',
-            ),
+            (Login, t::launch(), t::launch_hint(), p.login, '\u{e7e8}'),
             (
                 Restore,
-                "Restaurar cenas ao abrir",
-                "Recupera os wallpapers, as playlists e o panorama ativos.",
+                t::restore(),
+                t::restore_hint(),
                 p.restore,
                 '\u{e72c}',
             ),
             (
                 Adaptive,
-                "FPS adaptativo",
-                "Limita a 15 FPS com 50% de cobertura e a 12 FPS a partir de 75%.",
+                t::adaptive(),
+                t::adaptive_hint(),
                 p.adaptive,
                 '\u{ec4a}',
             ),
-            (
-                Games,
-                "Modo jogo",
-                "Pausa as telas enquanto o Windows detectar um jogo em tela cheia.",
-                p.games,
-                '\u{e7fc}',
-            ),
+            (Games, t::game(), t::game_hint(), p.games, '\u{e7fc}'),
             (
                 Hotkeys,
-                "Atalhos globais",
-                "Use os atalhos de pausa e do painel mesmo com o Studio na bandeja.",
+                t::hotkeys(),
+                t::hotkeys_hint(),
                 p.hotkeys,
                 '\u{e765}',
             ),
         ];
         for (y, h, title) in [
-            (157, 196, "INICIALIZAÇÃO"),
-            (368, 196, "DESEMPENHO"),
-            (579, 132, "TECLADO"),
+            (157, 196, t::startup()),
+            (368, 196, t::performance()),
+            (579, 132, t::keyboard()),
         ] {
             c.round(Area(34, y, 712, h), 12, LINE);
             c.round(Area(35, y + 1, 710, h - 2), 11, SURFACE);
@@ -139,7 +127,7 @@ impl Panel {
         );
         c.label(
             Area(797, 315, 309, 26),
-            "Código aberto   /   GPL-3.0-only",
+            t::license(),
             14,
             MUTED,
             DT_LEFT,
@@ -147,19 +135,19 @@ impl Panel {
         );
         c.label(
             Area(777, 395, 343, 33),
-            "Atalhos rápidos",
+            t::quick_keys(),
             21,
             TEXT,
             DT_LEFT,
             true,
         );
         for (i, (title, key)) in [
-            ("Buscar na biblioteca", "Ctrl + F"),
-            ("Alternar tela", "Tab"),
-            ("Pausar tela", "Espaço"),
-            ("Aplicar por tela", "Ctrl + Enter"),
-            ("Pausar todas", "Ctrl + Alt + F9"),
-            ("Mostrar painel", "Ctrl + Alt + F10"),
+            (t::search_library(), "Ctrl + F"),
+            (t::switch_display(), "Tab"),
+            (t::pause_display(), t::space()),
+            (t::apply_each(), "Ctrl + Enter"),
+            (t::pause_all(), "Ctrl + Alt + F9"),
+            (t::show_panel(), "Ctrl + Alt + F10"),
         ]
         .into_iter()
         .enumerate()

@@ -1,3 +1,4 @@
+use glifo::i18n::t;
 mod analyzer;
 pub mod catalog;
 use catalog::{Browse, Catalog};
@@ -346,7 +347,7 @@ impl Screen {
     fn save_draft(&self) -> Result<(), String> {
         self.draft
             .save_for(&self.monitor.key)
-            .map_err(|e| format!("Cena aplicada, mas não foi possível salvar as preferências. {e}"))
+            .map_err(|e| t::save_failed(e))
     }
 
     fn restore(&mut self, prefs: &daily::Daily) {
@@ -550,7 +551,7 @@ impl Displays {
                 if screen.active().is_none() {
                     (screen.draft, screen.asset, screen.audio, screen.page) = previous;
                 }
-                errors.push(format!("Tela {} — {e}", screen.monitor.number));
+                errors.push(t::display_error(screen.monitor.number, e));
             }
         }
         self.applied_all_until = if errors.is_empty() && action == Action::ApplyAll {
@@ -653,9 +654,7 @@ impl Studio {
                 };
                 let session = &editor.session;
                 if session.project().layers.is_empty() {
-                    return Err(std::io::Error::other(
-                        "Adicione uma camada antes de exportar.",
-                    ));
+                    return Err(std::io::Error::other(t::need_layer()));
                 }
                 let path = session.folder().join(session.next_name("glifo"));
                 let composition = session.composition().clone();
@@ -699,11 +698,10 @@ impl Studio {
                 let (tx, rx) = mpsc::channel();
                 self.displays.import = Some((self.displays.current().monitor.key.clone(), rx));
                 std::thread::spawn(move || {
-                    let _ = tx.send(Asset::saved(id).ok_or_else(|| {
-                        std::io::Error::other(
-                            "Wallpaper indisponível ou inválido. Atualize a biblioteca.",
-                        )
-                    }));
+                    let _ = tx.send(
+                        Asset::saved(id)
+                            .ok_or_else(|| std::io::Error::other(t::invalid_wallpaper())),
+                    );
                 });
                 self.window.refresh = true;
             }
@@ -1181,7 +1179,7 @@ impl Studio {
         if let Some((key, rx)) = self.displays.import.take() {
             match rx.try_recv() {
                 Err(mpsc::TryRecvError::Empty) => self.displays.import = Some((key, rx)),
-                Err(_) => window::message("A conversão foi interrompida."),
+                Err(_) => window::message(t::interrupted()),
                 Ok(Err(e)) => window::message(&e.to_string()),
                 Ok(Ok(asset)) => {
                     if let Some(editor) = &mut self.displays.editor {
@@ -1310,9 +1308,7 @@ impl Studio {
                     screen.audio = false
                 }
                 self.window.refresh = true;
-                window::message(&format!(
-                    "Saída de áudio indisponível. Reação ao som desligada. {e}"
-                ));
+                window::message(&t::no_audio(e));
                 None
             }
         }
@@ -1474,7 +1470,7 @@ impl Studio {
 pub fn run(window: Window) {
     let panel = Panel::new(window.scale);
     let Some(displays) = Displays::new(desktop::monitors()) else {
-        window::message("Nenhum monitor disponível.");
+        window::message(t::no_monitor());
         return;
     };
     let mut studio = Studio {
@@ -2186,7 +2182,7 @@ pub(crate) mod tests {
         p.rate = 0;
         let original = p.frame.pixels().to_vec();
         let mut customized = p.settings;
-        customized.visual.palette = Some(appearance::PALETTES[0].1.map(glifo::visual::Color));
+        customized.visual.palette = Some(appearance::palettes()[0].1.map(glifo::visual::Color));
         p.configure(customized);
         assert_eq!(p.rate, 0);
         let still = t + Duration::from_secs(1);

@@ -1,20 +1,20 @@
 use super::{Screen, media};
+use glifo::i18n::t;
 use glifo::{
     settings::Settings,
     visual::{Color, Parameter, Ramp, Visual},
 };
 use std::{fs, io};
-use windows_sys::{
-    Win32::{Foundation::HWND, UI::Controls::Dialogs::*},
-    core::w,
-};
+use windows_sys::Win32::{Foundation::HWND, UI::Controls::Dialogs::*};
 
-pub const PALETTES: [(&str, [u32; 3]); 4] = [
-    ("Neon", [0x32115f, 0xa568ff, 0x7ff9ff]),
-    ("Âmbar", [0x4b1712, 0xff7329, 0xffefac]),
-    ("Jade", [0x073031, 0x13cb87, 0xcaffd3]),
-    ("Gelo", [0x16244b, 0x329eff, 0xe2fbff]),
-];
+pub fn palettes() -> [(&'static str, [u32; 3]); 4] {
+    [
+        ("Neon", [0x32115f, 0xa568ff, 0x7ff9ff]),
+        (t::amber(), [0x4b1712, 0xff7329, 0xffefac]),
+        ("Jade", [0x073031, 0x13cb87, 0xcaffd3]),
+        (t::ice(), [0x16244b, 0x329eff, 0xe2fbff]),
+    ]
+}
 pub const RAMPS: [&str; 4] = ["", "01", ".:+*#@", "xXoO08"];
 pub fn colors(v: Visual) -> [Color; 4] {
     let [a, b, c] = v
@@ -98,15 +98,12 @@ impl Controls {
                 match field {
                     Field::Hex(i) => {
                         let color = Color::parse(&self.buffer)
-                            .ok_or_else(|| io::Error::other("Use seis dígitos, como #FF8855."))?;
+                            .ok_or_else(|| io::Error::other(t::invalid_hex()))?;
                         set_color(&mut cfg.visual, i, color);
                     }
                     Field::Glyphs => {
-                        cfg.visual.glyphs = Ramp::parse(&self.buffer).ok_or_else(|| {
-                            io::Error::other(
-                                "Use símbolos ASCII ou deixe vazio para usar os originais.",
-                            )
-                        })?;
+                        cfg.visual.glyphs = Ramp::parse(&self.buffer)
+                            .ok_or_else(|| io::Error::other(t::invalid_ramp()))?;
                     }
                 }
                 self.clear();
@@ -159,7 +156,7 @@ impl Controls {
                 cfg.interaction = Default::default();
                 s.audio = false;
             }
-            Palette(i) => cfg.visual.palette = i.checked_sub(1).map(|j| PALETTES[j].1.map(Color)),
+            Palette(i) => cfg.visual.palette = i.checked_sub(1).map(|j| palettes()[j].1.map(Color)),
             Rgb(i) => {
                 let mut custom = [0u32; 16];
                 let bgr = |rgb: u32| rgb.swap_bytes() >> 8;
@@ -198,21 +195,19 @@ impl Controls {
             Save | Open => {
                 let dir = glifo::storage::presets()?;
                 fs::create_dir_all(&dir)?;
-                let filter: Vec<_> = "Preset visual (*.json)\0*.json\0\0"
-                    .encode_utf16()
-                    .collect();
+                let filter: Vec<_> = t::preset_filter().encode_utf16().collect();
                 let file = if cmd == Save {
                     media::save_json(hwnd, &filter, &dir)
                 } else {
-                    media::choose(hwnd, &filter, w!("Abrir preset visual"), &dir)
+                    media::choose(hwnd, &filter, t::open_visual(), &dir)
                 };
                 if let Some(path) = file {
                     if cmd == Save {
                         cfg.save_preset(&path)?;
-                        self.status = "Preset salvo".into()
+                        self.status = t::preset_saved().into()
                     } else {
                         cfg.load_preset(&path)?;
-                        self.status = "Preset carregado".into()
+                        self.status = t::preset_loaded().into()
                     }
                 }
             }

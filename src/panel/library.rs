@@ -47,15 +47,15 @@ impl Panel {
         self.group(
             c,
             y,
-            "Enquadramento",
-            &["Ajustar", "Preencher", "Esticar"],
+            t::framing(),
+            &[t::fit(), t::fill(), t::stretch()],
             Action::Fit,
             Some(cfg.fit as usize),
         );
         let hint = match cfg.fit {
-            Fit::Contain => "Imagem inteira",
-            Fit::Cover => "Recorta bordas",
-            Fit::Stretch => "Sem proporção",
+            Fit::Contain => t::full_image(),
+            Fit::Cover => t::crop(),
+            Fit::Stretch => t::distort(),
         };
         c.label(Area(960, y, 148, 23), hint, 14, MUTED, DT_RIGHT, false);
     }
@@ -84,15 +84,15 @@ impl Panel {
             self.group(
                 c,
                 row(first),
-                "Perfil",
-                &["Eco", "Equilibrado", "Fluido"],
+                t::profile(),
+                &["Eco", t::balanced(), t::smooth()],
                 Action::Profile,
                 profile,
             );
             if profile.is_none() {
                 c.label(
                     Area(x + 80, row(first), 200, 23),
-                    "Personalizado",
+                    t::custom(),
                     13,
                     ACCENT,
                     DT_RIGHT,
@@ -102,23 +102,23 @@ impl Panel {
             self.group(
                 c,
                 row(first + 1),
-                "Tamanho do caractere",
-                &["Pequeno", "Médio", "Grande"],
+                t::glyph_size(),
+                &[t::small(), t::medium(), t::large()],
                 Action::Pitch,
                 Some(cfg.pitch),
             );
             self.group(
                 c,
                 row(first + 2),
-                "Velocidade",
-                &["0,5×", "1×", "2×"],
+                t::speed(),
+                &[t::half_speed(), "1×", "2×"],
                 Action::Speed,
                 Some(cfg.speed),
             );
             self.group(
                 c,
                 row(first + 3),
-                "Limite de FPS",
+                t::fps_limit(),
                 &["12", "15", "24", "30", "60"],
                 Action::Fps,
                 Some(cfg.fps),
@@ -127,7 +127,7 @@ impl Panel {
             self.hits.push((auto, Action::Auto));
             c.label(
                 Area(x, 531, 200, 22),
-                "Pausa automática",
+                t::auto_pause(),
                 15,
                 if self.hover == Some(Action::Auto) {
                     ACCENT
@@ -139,7 +139,7 @@ impl Panel {
             );
             c.label(
                 Area(x, 555, 220, 19),
-                "Tela cheia ou maximizada",
+                t::fullscreen(),
                 14,
                 MUTED,
                 DT_LEFT,
@@ -168,9 +168,9 @@ impl Panel {
         );
         c.icon(Area(x + 39, 615, 28, 48), '\u{e73e}', 18, DARK);
         let title = if d.wide {
-            "Aplicar panorama".to_owned()
+            t::apply_span().to_owned()
         } else {
-            format!("Aplicar na tela {}", screen.monitor.number)
+            t::apply_display(screen.monitor.number)
         };
         c.label(
             Area(x + 61, 615, 181, 48),
@@ -185,9 +185,9 @@ impl Panel {
                 c,
                 Area(x, 674, 280, 39),
                 if active {
-                    "Encerrar panorama"
+                    t::stop_span()
                 } else {
-                    "Voltar às telas individuais"
+                    t::individual()
                 },
                 Action::Remove,
                 false,
@@ -201,9 +201,9 @@ impl Panel {
                 c,
                 Area(x, 674, 164, 39),
                 if applied {
-                    "Aplicado em todas"
+                    t::applied_all()
                 } else {
-                    "Aplicar em todas"
+                    t::apply_all()
                 },
                 Action::ApplyAll,
                 applied,
@@ -215,10 +215,10 @@ impl Panel {
             Area(x, 674, 280, 39)
         };
         if active {
-            self.button(c, remove, "Remover", Action::Remove, false)
+            self.button(c, remove, t::remove(), Action::Remove, false)
         } else {
             c.round(remove, 8, 0x1e1e23);
-            c.label(remove, "Remover", 14, 0x797982, DT_CENTER, true)
+            c.label(remove, t::remove(), 14, 0x797982, DT_CENTER, true)
         }
     }
     pub(super) fn playback(&mut self, c: &Canvas, d: &Displays) {
@@ -247,7 +247,7 @@ impl Panel {
             let title = if d.wide {
                 "Panorama".to_owned()
             } else {
-                format!("Tela {}", s.monitor.number)
+                t::display(s.monitor.number)
             };
             c.label(
                 Area(101, 705, 620, 21),
@@ -260,7 +260,7 @@ impl Panel {
             self.button(
                 c,
                 Area(949, 680, 178, 40),
-                "Voltar à coleção   Esc",
+                t::collection_back(),
                 Action::Expand,
                 false,
             );
@@ -290,19 +290,19 @@ impl Panel {
         }
         let live = d.controls.live() && s.active().is_some_and(|a| a.scene == cfg.scene);
         let (status, color) = if !d.wide && d.spanning() {
-            ("Panorama ativo", LIVE)
+            (t::span_active(), LIVE)
         } else if s.reconnecting() {
-            ("Reconectando", ACCENT)
+            (t::reconnect(), ACCENT)
         } else if s.paused {
-            ("Em pausa", MUTED)
+            (t::paused(), MUTED)
         } else if live && !s.sleeping {
-            ("Prévia ao vivo", LIVE)
+            (t::live_preview(), LIVE)
         } else if !live && s.active() != Some(cfg) {
-            ("Prévia", ACCENT)
+            (t::preview(), ACCENT)
         } else if s.sleeping {
-            ("Pausa automática", MUTED)
+            (t::auto_pause(), MUTED)
         } else {
-            ("Em reprodução", LIVE)
+            (t::playing(), LIVE)
         };
         c.round(Area(101, 564, 7, 7), 4, color);
         c.label(Area(115, 556, 265, 22), status, 14, MUTED, DT_LEFT, false);
@@ -313,9 +313,9 @@ impl Panel {
                 c,
                 Area(251, 534, 151, 37),
                 if s.audio {
-                    "Áudio do PC ligado"
+                    t::audio_on()
                 } else {
-                    "Usar áudio do PC"
+                    t::use_audio()
                 },
                 Action::Audio,
                 s.audio,
@@ -328,19 +328,15 @@ impl Panel {
         } else {
             FPS[cfg.fps]
         };
-        let info = format!(
-            "{} × {} células",
-            m.width / pitch,
-            m.height / (pitch * 3 / 2)
-        );
+        let info = t::cells(m.width / pitch, m.height / (pitch * 3 / 2));
         if d.wide {
             self.button(
                 c,
                 Area(429, 533, 189, 38),
                 if cfg.interaction.particles {
-                    "Partículas ligadas"
+                    t::particles_on()
                 } else {
-                    "Ligar partículas"
+                    t::enable_particles()
                 },
                 Action::Particles,
                 cfg.interaction.particles,
@@ -349,7 +345,7 @@ impl Panel {
             self.button(
                 c,
                 Area(439, 533, 175, 38),
-                "Voltar à biblioteca",
+                t::library_back(),
                 Action::Browse(crate::studio::catalog::Browse::Home),
                 false,
             );
@@ -418,7 +414,7 @@ impl Panel {
             self.button(
                 c,
                 Area(28, 600, 107, 34),
-                "Ver cenas",
+                t::view_scenes(),
                 Action::Page(0),
                 false,
             );
@@ -443,7 +439,7 @@ impl Panel {
             if count == 0 {
                 c.label(
                     Area(28, 648, 752, 86),
-                    "Nenhum arquivo na Biblioteca. Importe uma mídia ou abra um .glifo.",
+                    t::no_files(),
                     16,
                     MUTED,
                     DT_CENTER,
@@ -454,7 +450,7 @@ impl Panel {
             self.button(
                 c,
                 Area(28, 600, 135, 34),
-                "Meus arquivos",
+                t::my_files(),
                 Action::Page(PAGES),
                 false,
             );
@@ -471,7 +467,7 @@ impl Panel {
         if d.busy() {
             c.label(
                 Area(270, 594, 510, 42),
-                "Processando wallpaper…",
+                t::processing(),
                 15,
                 ACCENT,
                 DT_RIGHT,
@@ -479,9 +475,9 @@ impl Panel {
             );
         } else {
             for (x, w, title, icon, a) in [
-                (315, 139, "Abrir .glifo", '\u{e838}', Action::Open),
-                (463, 151, "Mídia + estilo", '\u{e790}', Action::Recipe),
-                (623, 157, "Importar mídia", '\u{e710}', Action::Create),
+                (315, 139, t::open_clip(), '\u{e838}', Action::Open),
+                (463, 151, t::media_style(), '\u{e790}', Action::Recipe),
+                (623, 157, t::import_media(), '\u{e710}', Action::Create),
             ] {
                 let r = Area(x, 600, w, 34);
                 self.hits.push((r, a));

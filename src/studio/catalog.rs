@@ -1,4 +1,5 @@
 use super::{PAGE_SIZE, PAGES, SCENES, media};
+use glifo::i18n::t;
 use glifo::{Frame, clip::Clip};
 use std::{
     collections::HashMap,
@@ -6,15 +7,17 @@ use std::{
 };
 
 pub const COUNT: usize = 9;
-pub const GROUPS: [&str; 6] = [
-    "Tudo",
-    "Espaço",
-    "Paisagens",
-    "Abstratos",
-    "Anime",
-    "Meus arquivos",
-];
-pub const FILES: usize = GROUPS.len() - 1;
+pub fn groups() -> [&'static str; 6] {
+    [
+        t::all(),
+        t::space(),
+        t::landscapes(),
+        t::abstract_art(),
+        "Anime",
+        t::my_files(),
+    ]
+}
+pub const FILES: usize = 5;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Browse {
     Group(usize),

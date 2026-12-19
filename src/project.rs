@@ -1,4 +1,5 @@
 //! Editable recipes are small. Decoded clips are immutable and shared by preview and export.
+use crate::i18n::t;
 mod session;
 use crate::{
     Frame,
@@ -165,7 +166,7 @@ pub fn local_file(folder: &Path, name: &str) -> io::Result<PathBuf> {
         || name.contains(['/', '\\', ':', '?', '*', '"', '<', '>', '|'])
         || name.chars().any(char::is_control)
     {
-        return Err(invalid("Use apenas o nome do arquivo na pasta Wallpapers"));
+        return Err(invalid(t::only_filename()));
     }
     let base = name.split('.').next().unwrap().trim().to_ascii_uppercase();
     if matches!(
@@ -174,13 +175,13 @@ pub fn local_file(folder: &Path, name: &str) -> io::Result<PathBuf> {
     ) || base.starts_with("COM") && base.len() == 4
         || base.starts_with("LPT") && base.len() == 4
     {
-        return Err(invalid("Nome reservado"));
+        return Err(invalid(t::reserved()));
     }
     let file = folder.join(name);
     if let Ok(m) = file.symlink_metadata()
         && !m.is_file()
     {
-        return Err(invalid("Selecione um arquivo regular"));
+        return Err(invalid(t::regular()));
     }
     Ok(file)
 }
@@ -191,7 +192,7 @@ impl Project {
             || !(100..=MAX_MS).contains(&self.duration_ms)
             || self.layers.len() > MAX_LAYERS
         {
-            return Err(invalid("Projeto v1 • 100 a 14000 ms • até 12 camadas"));
+            return Err(invalid(t::project_limits()));
         }
         for l in &self.layers {
             if !l.pose.valid()
@@ -202,9 +203,7 @@ impl Project {
                     .any(|k| !k.pose.valid() || k.ms == 0 || k.ms >= self.duration_ms)
                 || l.keys.windows(2).any(|k| k[0].ms >= k[1].ms)
             {
-                return Err(invalid(
-                    "Posição, escala, opacidade, cor ou quadros-chave inválidos",
-                ));
+                return Err(invalid(t::invalid_pose()));
             }
             let ok = match l.kind {
                 Kind::Text => {
@@ -223,7 +222,7 @@ impl Project {
                 _ => l.source.is_empty(),
             };
             if !ok {
-                return Err(invalid("Conteúdo inválido para esta camada"));
+                return Err(invalid(t::invalid_layer()));
             }
         }
         Ok(())
@@ -257,7 +256,7 @@ impl Composition {
             let (w, h) = clip.size();
             bytes += w * h * clip.count() * 4;
             if bytes > 128 * 1024 * 1024 {
-                return Err(invalid("Limite de 128 MiB de mídias por projeto"));
+                return Err(invalid(t::media_limit()));
             }
             clips.insert(layer.source.clone(), clip);
         }

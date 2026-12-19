@@ -1,4 +1,5 @@
 use super::media;
+use glifo::i18n::t;
 use glifo::{Frame, project::*};
 use std::{
     io,
@@ -60,7 +61,7 @@ impl Editor {
             time: 0,
             playing: true,
             typing: false,
-            status: "Salvamento automático".into(),
+            status: t::autosave().into(),
             history: vec![],
             redo: vec![],
             grid: vec![],
@@ -90,7 +91,7 @@ impl Editor {
             Ok(true) => {
                 self.remember(old);
                 self.reset();
-                self.status = "Atualizado pelo projeto externo".into();
+                self.status = t::external_update().into();
                 true
             }
             Err(e) => {
@@ -154,7 +155,7 @@ impl Editor {
         });
         self.replace(p)?;
         self.reset();
-        self.status = "Mídia adicionada".into();
+        self.status = t::media_added().into();
         Ok(())
     }
     fn replace(&mut self, p: Project) -> io::Result<()> {
@@ -166,7 +167,7 @@ impl Editor {
     pub fn edit(&mut self, a: Edit, hwnd: HWND) -> io::Result<()> {
         use Edit::*;
         let mut p = self.session.project().clone();
-        self.status = "Salvamento automático".into();
+        self.status = t::autosave().into();
         if !matches!(a, Char(_) | Type) {
             self.typing = false
         }
@@ -178,15 +179,10 @@ impl Editor {
                 return Ok(());
             }
             Open => {
-                let types: Vec<_> = "Projetos ASCII\0*.glifo-project\0\0"
-                    .encode_utf16()
-                    .collect();
-                if let Some(path) = media::choose(
-                    hwnd,
-                    &types,
-                    windows_sys::core::w!("Abrir projeto"),
-                    self.session.folder(),
-                ) {
+                let types: Vec<_> = t::project_filter().encode_utf16().collect();
+                if let Some(path) =
+                    media::choose(hwnd, &types, t::open_project(), self.session.folder())
+                {
                     self.replace(read_project(&path)?)?;
                     self.reset()
                 }
@@ -195,7 +191,7 @@ impl Editor {
             Save => {
                 let name = self.session.next_name("glifo-project");
                 self.session.snapshot(&name)?;
-                self.status = format!("Salvo • {name}");
+                self.status = t::saved(name);
                 return Ok(());
             }
             Undo | Redo => {
@@ -313,7 +309,7 @@ impl Editor {
                     Key => {
                         self.playing = false;
                         if self.time == 0 {
-                            self.status = "Início • posição base".into();
+                            self.status = t::start_pose().into();
                             return Ok(());
                         }
                         if let Some(i) = layer.keys.iter().position(|k| k.ms == self.time) {
@@ -337,7 +333,7 @@ impl Editor {
                         }
                         layer.set_key(key, pose);
                         if key != 0 {
-                            self.status = format!("Chave • {key} ms")
+                            self.status = t::key_time(key)
                         }
                     }
                     _ => return Ok(()),

@@ -1,4 +1,5 @@
 //! Portable ASCII loops. No paths, codecs, scripts or network access at playback.
+use crate::i18n::t;
 use crate::{Cell, Frame};
 use std::{
     fs::File,
@@ -32,10 +33,7 @@ pub struct Clip {
 }
 
 fn invalid() -> io::Error {
-    io::Error::new(
-        io::ErrorKind::InvalidData,
-        "Arquivo .glifo inválido, incompleto ou acima dos limites",
-    )
+    io::Error::new(io::ErrorKind::InvalidData, t::invalid_clip())
 }
 
 impl Clip {

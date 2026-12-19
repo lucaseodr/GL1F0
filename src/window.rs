@@ -1,5 +1,6 @@
 use crate::panel::{HEIGHT, Panel, WIDTH};
 use crate::studio::Displays;
+use glifo::i18n::t;
 use glifo::{Frame, desktop::Monitor};
 use std::ptr::{null, null_mut};
 use windows_sys::{
@@ -58,6 +59,10 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
             _ => DefWindowProcW(hwnd, msg, wp, lp),
         }
     }
+}
+
+fn wide(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain([0]).collect()
 }
 
 pub fn message(text: &str) {
@@ -130,7 +135,7 @@ impl Window {
                 ..Default::default()
             };
             if RegisterClassW(&class) == 0 {
-                return Err("Falha ao registrar a janela.");
+                return Err(t::registration_failed());
             }
             let mut work = RECT::default();
             SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut work as *mut RECT).cast(), 0);
@@ -151,7 +156,7 @@ impl Window {
             let hwnd = CreateWindowExW(
                 0,
                 CLASS,
-                w!("GL1F0  —  Wallpapers ASCII"),
+                wide(t::window_title()).as_ptr(),
                 style,
                 (work.left + work.right - w) / 2,
                 (work.top + work.bottom - h) / 2,
@@ -163,7 +168,7 @@ impl Window {
                 null(),
             );
             if hwnd.is_null() {
-                return Err("Falha ao criar o estúdio.");
+                return Err(t::window_failed());
             }
             DwmSetWindowAttribute(
                 hwnd,
@@ -176,7 +181,7 @@ impl Window {
             let bitmap = CreateCompatibleBitmap(dc, width, height);
             ReleaseDC(hwnd, dc);
             if bitmap.is_null() || memory.is_null() {
-                return Err("Falha ao criar o buffer da prévia.");
+                return Err(t::buffer_failed());
             }
             let previous = SelectObject(memory, bitmap);
             let mut tray = NOTIFYICONDATAW {
@@ -188,11 +193,7 @@ impl Window {
                 hIcon: icon,
                 ..Default::default()
             };
-            for (unit, ch) in tray
-                .szTip
-                .iter_mut()
-                .zip("GL1F0 • Wallpapers ASCII".encode_utf16())
-            {
+            for (unit, ch) in tray.szTip.iter_mut().zip(t::tray_title().encode_utf16()) {
                 *unit = ch;
             }
             TASKBAR.get_or_init(|| RegisterWindowMessageW(w!("TaskbarCreated")));
@@ -249,19 +250,20 @@ impl Window {
     pub fn menu(&self, paused: bool) -> i32 {
         unsafe {
             let menu = CreatePopupMenu();
-            AppendMenuW(menu, MF_STRING, 1, w!("Abrir GL1F0"));
+            AppendMenuW(menu, MF_STRING, 1, wide(t::open_app()).as_ptr());
             AppendMenuW(
                 menu,
                 MF_STRING,
                 2,
-                if paused {
-                    w!("Retomar todas")
+                wide(if paused {
+                    t::resume_all()
                 } else {
-                    w!("Pausar todas")
-                },
+                    t::pause_all()
+                })
+                .as_ptr(),
             );
             AppendMenuW(menu, MF_SEPARATOR, 0, null());
-            AppendMenuW(menu, MF_STRING, 3, w!("Encerrar GL1F0"));
+            AppendMenuW(menu, MF_STRING, 3, wide(t::exit_app()).as_ptr());
             let mut pt = POINT::default();
             GetCursorPos(&mut pt);
             SetForegroundWindow(self.hwnd);

@@ -1,4 +1,5 @@
 //! Both executables read the same installation metadata. The ZIP has no marker.
+use crate::i18n::t;
 use std::{
     env, fs, io,
     path::{Path, PathBuf},
@@ -15,7 +16,7 @@ fn installed_root(exe: &Path) -> io::Result<Option<PathBuf>> {
     if !path.is_absolute() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "Pasta de dados inválida em GL1F0.installed",
+            t::invalid_data(),
         ));
     }
     Ok(Some(path))
@@ -35,7 +36,7 @@ pub fn preferences() -> io::Result<PathBuf> {
     }
     env::var_os("LOCALAPPDATA")
         .map(|p| PathBuf::from(p).join("Glifo"))
-        .ok_or_else(|| io::Error::other("LOCALAPPDATA indisponível"))
+        .ok_or_else(|| io::Error::other(t::no_appdata()))
 }
 
 fn data(name: &str) -> io::Result<PathBuf> {
@@ -46,10 +47,10 @@ fn data(name: &str) -> io::Result<PathBuf> {
 }
 
 pub fn wallpapers() -> io::Result<PathBuf> {
-    data("Wallpapers")
+    data(t::wallpapers())
 }
 pub fn presets() -> io::Result<PathBuf> {
-    data("Presets")
+    data(t::presets())
 }
 
 #[cfg(test)]

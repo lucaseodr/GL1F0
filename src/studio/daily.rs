@@ -1,3 +1,4 @@
+use glifo::i18n::t;
 use serde::{Deserialize, Serialize};
 use std::{fs, io, os::windows::ffi::OsStrExt, path::PathBuf, ptr::null_mut};
 use windows_sys::{
@@ -124,9 +125,7 @@ fn command() -> io::Result<Vec<u16>> {
         .chain([0])
         .collect();
     if value.len() > 260 {
-        return Err(io::Error::other(
-            "Mova o aplicativo para um caminho mais curto.",
-        ));
+        return Err(io::Error::other(t::shorter_path()));
     }
     Ok(value)
 }
@@ -183,9 +182,7 @@ pub fn register(hwnd: HWND) -> io::Result<()> {
                     UnregisterHotKey(hwnd, PAUSE);
                 }
             }
-            return Err(io::Error::other(
-                "Atalho global indisponível. Confira Ctrl + Alt + F9 e Ctrl + Alt + F10 em outros aplicativos.",
-            ));
+            return Err(io::Error::other(t::keys_busy()));
         }
     }
     Ok(())

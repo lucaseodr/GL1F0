@@ -1,4 +1,5 @@
 //! Monitor-local ASCII appearance. Presets never reference files, scenes or display IDs.
+use crate::i18n::t;
 use crate::{
     BLACK,
     clip::GLYPHS,
@@ -39,7 +40,7 @@ impl<'de> Deserialize<'de> for Color {
             Rgb([u8; 3]),
         }
         match Input::deserialize(d)? {
-            Input::Hex(s) => Self::parse(&s).ok_or_else(|| D::Error::custom("Use #RRGGBB")),
+            Input::Hex(s) => Self::parse(&s).ok_or_else(|| D::Error::custom(t::rgb_hint())),
             Input::Rgb([r, g, b]) => Ok(Self(u32::from_be_bytes([0, r, g, b]))),
         }
     }
@@ -70,8 +71,7 @@ impl Serialize for Ramp {
 }
 impl<'de> Deserialize<'de> for Ramp {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        Self::parse(&String::deserialize(d)?)
-            .ok_or_else(|| D::Error::custom("Sequência ASCII inválida"))
+        Self::parse(&String::deserialize(d)?).ok_or_else(|| D::Error::custom(t::bad_ascii()))
     }
 }
 
@@ -191,7 +191,7 @@ impl Settings {
         let mut data = Vec::new();
         File::open(path)?.take(16385).read_to_end(&mut data)?;
         if data.len() > 16384 {
-            return Err(io::Error::other("Preset acima do limite de 16 KiB"));
+            return Err(io::Error::other(t::large_preset()));
         }
         let p: Preset = serde_json::from_slice(&data)?;
         let pitch = PITCH.iter().position(|&n| n == p.pitch);
@@ -203,9 +203,7 @@ impl Settings {
                 self.pitch = pitch;
                 Ok(())
             }
-            _ => Err(io::Error::other(
-                "Versão, tamanho, velocidade ou parâmetros inválidos",
-            )),
+            _ => Err(io::Error::other(t::bad_preset())),
         }
     }
 }

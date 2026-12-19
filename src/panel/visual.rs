@@ -1,5 +1,5 @@
 use super::*;
-use crate::studio::appearance::{Change, Field, PALETTES, colors};
+use crate::studio::appearance::{Change, Field, colors, palettes};
 use glifo::visual::{Color, Parameter, Visual};
 
 const START: i32 = 925;
@@ -19,15 +19,15 @@ impl Panel {
                 Change::Page(false),
                 827,
                 108,
-                "Reprodução",
+                t::playback(),
                 !d.controls.live(),
             ),
-            (Change::Page(true), 935, 74, "Visual", d.controls.visible),
+            (Change::Page(true), 935, 74, t::visual(), d.controls.visible),
             (
                 Change::Interact,
                 1009,
                 100,
-                "Interação",
+                t::interaction(),
                 d.controls.interactive,
             ),
         ] {
@@ -53,34 +53,22 @@ impl Panel {
         let screen = d.current();
         let o = screen.draft.interaction;
         let x = 828;
-        c.label(
-            Area(x, 164, 280, 26),
-            "Movimento e som",
-            16,
-            TEXT,
-            DT_LEFT,
-            true,
-        );
+        c.label(Area(x, 164, 280, 26), t::motion(), 16, TEXT, DT_LEFT, true);
         for (i, (title, icon, on, action)) in [
             (
-                "Luz do cursor",
+                t::cursor_light(),
                 '\u{e7c9}',
                 o.light,
                 Action::Visual(Change::Light),
             ),
+            (t::ripple(), '\0', o.ripple, Action::Visual(Change::Ripple)),
             (
-                "Ondas ao clicar",
-                '\0',
-                o.ripple,
-                Action::Visual(Change::Ripple),
-            ),
-            (
-                "Paralaxe",
+                t::parallax(),
                 '\u{e81e}',
                 o.parallax,
                 Action::Visual(Change::Parallax),
             ),
-            ("Áudio do PC", '\u{e767}', screen.audio, Action::Audio),
+            (t::pc_audio(), '\u{e767}', screen.audio, Action::Audio),
         ]
         .into_iter()
         .enumerate()
@@ -111,7 +99,7 @@ impl Panel {
             if action == Action::Audio {
                 c.label(
                     Area(x + 155, y, 70, 36),
-                    "Sessão",
+                    t::session(),
                     13,
                     MUTED,
                     DT_RIGHT,
@@ -123,14 +111,14 @@ impl Panel {
         c.fill(Area(x, 358, 280, 1), LINE);
         c.label(
             Area(x, 369, 280, 26),
-            "Indicadores",
+            t::indicators(),
             16,
             TEXT,
             DT_LEFT,
             true,
         );
         for (cmd, left, w, title, on) in [
-            (Change::Clock, 0, 80, "Relógio", o.clock),
+            (Change::Clock, 0, 80, t::clock(), o.clock),
             (Change::Cpu, 86, 60, "CPU", o.cpu),
             (Change::Ram, 152, 61, "RAM", o.ram),
             (Change::Gpu, 219, 61, "GPU", o.gpu),
@@ -145,7 +133,7 @@ impl Panel {
         }
         c.label(
             Area(x, 452, 280, 25),
-            "Posição na tela",
+            t::position(),
             15,
             TEXT,
             DT_LEFT,
@@ -189,14 +177,14 @@ impl Panel {
         self.button(
             c,
             Area(x, 548, 135, 36),
-            "Desligar tudo",
+            t::disable_all(),
             Action::Visual(Change::DisableEffects),
             false,
         );
         self.button(
             c,
             Area(x + 145, 548, 135, 36),
-            "Reverter",
+            t::revert(),
             Action::Visual(Change::RestoreEffects),
             false,
         );
@@ -207,7 +195,7 @@ impl Panel {
         let v = cfg.visual;
         c.label(
             Area(828, 164, 148, 32),
-            "Caracteres",
+            t::characters(),
             16,
             TEXT,
             DT_LEFT,
@@ -217,7 +205,7 @@ impl Panel {
         self.hits.push((Area(974, 164, 134, 32), cycle));
         c.label(
             Area(974, 164, 134, 32),
-            "Alternar conjunto",
+            t::change_set(),
             14,
             if self.hover == Some(cycle) {
                 TEXT
@@ -254,13 +242,13 @@ impl Panel {
         }
         for (i, p) in Parameter::ALL.into_iter().enumerate() {
             let title = [
-                "Densidade",
-                "Brilho",
-                "Glow",
+                t::density(),
+                t::brightness(),
+                t::glow(),
                 "Zoom",
-                "Rotação",
-                "Posição X",
-                "Posição Y",
+                t::rotation(),
+                t::offset_x(),
+                t::offset_y(),
             ][i];
             let y = 263 + i as i32 * 36;
             let a = Action::Visual(Change::Slider(p));
@@ -304,33 +292,33 @@ impl Panel {
                 true,
             );
         }
-        let speed = ["0,5×", "1×", "2×"][cfg.speed];
+        let speed = [t::half_speed(), "1×", "2×"][cfg.speed];
         let pitch = glifo::settings::PITCH[cfg.pitch];
         self.button(
             c,
             Area(828, 509, 135, 35),
-            &format!("Tamanho   {pitch} px"),
+            &t::size_value(pitch),
             Action::Visual(Change::Size),
             false,
         );
         self.button(
             c,
             Area(973, 509, 135, 35),
-            &format!("Velocidade   {speed}"),
+            &t::speed_value(speed),
             Action::Visual(Change::Speed),
             false,
         );
         self.button(
             c,
             Area(828, 552, 135, 32),
-            "Padrões",
+            t::defaults(),
             Action::Visual(Change::Reset),
             false,
         );
         self.button(
             c,
             Area(973, 552, 135, 32),
-            "Reverter",
+            t::revert(),
             Action::Visual(Change::Revert),
             false,
         );
@@ -338,14 +326,12 @@ impl Panel {
 
     pub(super) fn palette(&mut self, c: &Canvas, d: &Displays) {
         let v = d.current().draft.visual;
-        c.label(Area(28, 593, 95, 41), "Paleta", 20, TEXT, DT_LEFT, true);
+        c.label(Area(28, 593, 95, 41), t::palette(), 20, TEXT, DT_LEFT, true);
         let hint = match d.controls.input {
-            Some(Field::Hex(_)) => "HEX de seis dígitos    ·    Enter confirma    ·    Esc cancela",
-            Some(Field::Glyphs) => {
-                " .:-=+*~/|xoO018XAWM%#@    ·    Enter confirma    ·    Esc cancela"
-            }
+            Some(Field::Hex(_)) => t::hex_hint(),
+            Some(Field::Glyphs) => t::glyph_hint(),
             None if !d.controls.status.is_empty() => d.controls.status.as_str(),
-            None => "Clique na cor para RGB ou no código para HEX",
+            None => t::color_hint(),
         };
         c.label(
             Area(120, 593, 449, 41),
@@ -359,11 +345,12 @@ impl Panel {
             DT_RIGHT,
             false,
         );
-        for i in 0..=PALETTES.len() {
+        let palettes = palettes();
+        for i in 0..=palettes.len() {
             let (name, swatches) = if i == 0 {
                 ("Original", [0x727282, 0xa6a6b0, 0xf4f2ef])
             } else {
-                PALETTES[i - 1]
+                palettes[i - 1]
             };
             let on = if i == 0 {
                 v.palette.is_none()
@@ -400,7 +387,12 @@ impl Panel {
         }
         for (i, color) in colors(v).into_iter().enumerate() {
             let x = 28 + i as i32 * 138;
-            let label = ["Sombras", "Meios-tons", "Luzes", "Fundo"][i];
+            let label = [
+                t::shadows(),
+                t::midtones(),
+                t::highlights(),
+                t::background(),
+            ][i];
             c.label(Area(x, 676, 122, 23), label, 14, MUTED, DT_LEFT, false);
             let rgb = Action::Visual(Change::Rgb(i));
             let edit = Action::Visual(Change::Input(Field::Hex(i)));
@@ -430,10 +422,17 @@ impl Panel {
             );
         }
         c.fill(Area(587, 606, 1, 128), LINE);
-        c.label(Area(607, 593, 173, 41), "Presets", 20, TEXT, DT_LEFT, true);
+        c.label(
+            Area(607, 593, 173, 41),
+            t::presets(),
+            20,
+            TEXT,
+            DT_LEFT,
+            true,
+        );
         for (y, title, icon, cmd) in [
-            (636, "Abrir preset", '\u{e838}', Change::Open),
-            (690, "Salvar preset", '\u{e74e}', Change::Save),
+            (636, t::open_preset(), '\u{e838}', Change::Open),
+            (690, t::save_preset(), '\u{e74e}', Change::Save),
         ] {
             let a = Action::Visual(cmd);
             let r = Area(607, y, 173, 44);

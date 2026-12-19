@@ -8,17 +8,17 @@ impl Panel {
         let r = &s.rotation;
         let list = &r.list;
         let (text, color) = if d.spanning() {
-            ("Panorama ativo", ACCENT)
+            (t::span_active(), ACCENT)
         } else if r.missing {
-            ("Mídia indisponível", ACCENT)
+            (t::missing_media(), ACCENT)
         } else if s.paused {
-            ("Em pausa", MUTED)
+            (t::paused(), MUTED)
         } else if list.enabled && s.sleeping {
-            ("Pausa automática", MUTED)
+            (t::auto_pause(), MUTED)
         } else if list.enabled && s.active().is_some_and(|a| a.scene == s.draft.scene) {
-            ("Playlist em reprodução", LIVE)
+            (t::playing_list(), LIVE)
         } else {
-            ("Prévia", ACCENT)
+            (t::preview(), ACCENT)
         };
         c.round(Area(101, 564, 7, 7), 4, color);
         c.label(Area(115, 556, 265, 22), text, 14, MUTED, DT_LEFT, false);
@@ -27,9 +27,9 @@ impl Panel {
             c,
             Area(400, 533, 151, 38),
             if list.favorites_only {
-                "Só favoritas  ✓"
+                t::favorites_checked()
             } else {
-                "Só favoritas"
+                t::favorites()
             },
             Action::List(Cmd::Only),
             list.favorites_only,
@@ -38,9 +38,9 @@ impl Panel {
             c,
             Area(561, 533, 201, 38),
             if added {
-                "Ver na playlist"
+                t::show_in_list()
             } else {
-                "+  Adicionar à playlist"
+                t::add_to_list()
             },
             Action::List(Cmd::Add),
             !added,
@@ -64,7 +64,7 @@ impl Panel {
         c.round(Area(805, 97, 326, 636), 13, SURFACE);
         c.label(
             Area(828, 110, 171, 38),
-            &format!("Playlist  ·  Tela {}", s.monitor.number),
+            &t::playlist_display(s.monitor.number),
             20,
             TEXT,
             DT_LEFT,
@@ -97,7 +97,10 @@ impl Panel {
         } else {
             c.label(
                 Area(1000, 110, 108, 38),
-                &format!("{len:02} {}", if len == 1 { "CENA" } else { "CENAS" }),
+                &format!(
+                    "{len:02} {}",
+                    if len == 1 { t::scene() } else { t::scenes() }
+                ),
                 13,
                 MUTED,
                 DT_RIGHT,
@@ -109,7 +112,7 @@ impl Panel {
             c.icon(Area(826, 192, 284, 46), '\u{e8fd}', 30, ACCENT);
             c.label(
                 Area(826, 249, 284, 27),
-                "Monte sua sequência",
+                t::make_list(),
                 18,
                 TEXT,
                 DT_CENTER,
@@ -117,7 +120,7 @@ impl Panel {
             );
             c.label(
                 Area(826, 285, 284, 22),
-                "Escolha uma cena ou abra um .glifo",
+                t::list_hint(),
                 14,
                 MUTED,
                 DT_CENTER,
@@ -125,7 +128,7 @@ impl Panel {
             );
             c.label(
                 Area(826, 307, 284, 22),
-                "e clique em Adicionar à playlist.",
+                t::list_hint_end(),
                 14,
                 MUTED,
                 DT_CENTER,
@@ -235,8 +238,8 @@ impl Panel {
         self.group(
             c,
             401,
-            "Reprodução",
-            &["Em ordem", "Aleatória", "Horário"],
+            t::playback(),
+            &[t::ordered(), t::random(), t::schedule()],
             |i| Action::List(Cmd::Mode(MODES[i])),
             MODES.iter().position(|m| *m == list.mode),
         );
@@ -244,7 +247,7 @@ impl Panel {
             c.round(Area(828, 488, 280, 66), 8, BG);
             c.label(
                 Area(840, 493, 258, 24),
-                "Horário local  ·  24 h",
+                t::local_time(),
                 15,
                 ACCENT,
                 DT_LEFT,
@@ -252,7 +255,7 @@ impl Panel {
             );
             c.label(
                 Area(840, 518, 258, 25),
-                "Clique na hora, digite HHMM e dê Enter.",
+                t::time_hint(),
                 14,
                 TEXT,
                 DT_LEFT,
@@ -262,7 +265,7 @@ impl Panel {
             self.group(
                 c,
                 484,
-                "Trocar a cada",
+                t::switch_every(),
                 &["15s", "1m", "5m", "15m", "30m", "1h"],
                 |i| Action::List(Cmd::Interval(i)),
                 Some(list.interval),
@@ -272,8 +275,8 @@ impl Panel {
         self.group(
             c,
             567,
-            "Transição ASCII",
-            &["Corte", "Dissolver", "Varredura"],
+            t::transition(),
+            &[t::cut(), t::dissolve(), t::wipe()],
             |i| Action::List(Cmd::Transition(STYLES[i])),
             STYLES.iter().position(|t| *t == list.transition),
         );
@@ -297,9 +300,9 @@ impl Panel {
         c.label(
             toggle,
             if list.enabled {
-                "Parar playlist"
+                t::stop_list()
             } else {
-                "Iniciar playlist"
+                t::start_list()
             },
             17,
             if len == 0 { MUTED } else { DARK },
@@ -310,7 +313,7 @@ impl Panel {
             self.button(
                 c,
                 Area(1010, 661, 98, 49),
-                "Próxima",
+                t::next(),
                 Action::List(Cmd::Next),
                 false,
             );

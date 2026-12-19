@@ -1,6 +1,7 @@
 //! The virtual display owns its own draft. Physical profiles and playlist
 //! metadata stay untouched while their native windows are suspended.
 use super::*;
+use glifo::i18n::t;
 use glifo::panorama::Rect;
 
 pub(super) const KEY: &str = "desktop-panorama";
@@ -82,7 +83,7 @@ impl Displays {
     }
     pub(super) fn open_panorama(&mut self) -> Result<(), &'static str> {
         if self.panorama.is_none() {
-            let bounds=monitor(&self.screens).ok_or("Panorama requer pelo menos duas telas estendidas e uma área de até 108 milhões de pixels.")?;
+            let bounds = monitor(&self.screens).ok_or(t::span_limits())?;
             let mut span = Screen::new(bounds);
             if Settings::saved(KEY).is_none() {
                 let source = &self.screens[self.selected];

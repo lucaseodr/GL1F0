@@ -82,11 +82,11 @@ impl Panel {
         c.round(Area(804, 96, 328, 638), 14, LINE);
         c.round(Area(805, 97, 326, 636), 13, SURFACE);
         for (x, w, title, a) in [
-            (28, 82, "Novo", New),
-            (118, 82, "Abrir", Open),
-            (208, 116, "Salvar cópia", Save),
-            (350, 96, "Desfazer", Undo),
-            (454, 96, "Refazer", Redo),
+            (28, 82, t::new_project(), New),
+            (118, 82, t::open(), Open),
+            (208, 116, t::save_copy(), Save),
+            (350, 96, t::undo(), Undo),
+            (454, 96, t::redo(), Redo),
         ] {
             let icon = match a {
                 New => '\u{e710}',
@@ -142,7 +142,7 @@ impl Panel {
         );
         c.label(
             export,
-            &format!("Exportar para a tela {}", d.current().monitor.number),
+            &t::export_to(d.current().monitor.number),
             15,
             DARK,
             DT_CENTER,
@@ -155,7 +155,7 @@ impl Panel {
             28,
             584,
             88,
-            if e.playing { "Pausar" } else { "Reproduzir" },
+            if e.playing { t::pause() } else { t::play() },
             Play,
             true,
         );
@@ -171,21 +171,14 @@ impl Panel {
             self.hits
                 .push((Area(132 + i as i32, 584, 1, 32), Action::Edit(Seek(ms))))
         }
-        c.label(
-            Area(28, 627, 100, 32),
-            "ADICIONAR",
-            13,
-            MUTED,
-            DT_LEFT,
-            true,
-        );
+        c.label(Area(28, 627, 100, 32), t::add(), 13, MUTED, DT_LEFT, true);
         for (x, w, title, a) in [
-            (124, 83, "Mídia", Action::Create),
+            (124, 83, t::media(), Action::Create),
             (213, 76, ".glifo", Action::Open),
-            (295, 83, "Texto", Action::Edit(Add(Kind::Text))),
-            (384, 97, "Desenho", Action::Edit(Add(Kind::Drawing))),
-            (487, 100, "Estrelas", Action::Edit(Add(Kind::Stars))),
-            (593, 107, "Partículas", Action::Edit(Add(Kind::Particles))),
+            (295, 83, t::text(), Action::Edit(Add(Kind::Text))),
+            (384, 97, t::drawing(), Action::Edit(Add(Kind::Drawing))),
+            (487, 100, t::stars(), Action::Edit(Add(Kind::Stars))),
+            (593, 107, t::particles(), Action::Edit(Add(Kind::Particles))),
         ] {
             self.button(
                 c,
@@ -197,12 +190,12 @@ impl Panel {
         }
         c.fill(Area(28, 677, 752, 1), LINE);
         let status = if d.busy() {
-            "Convertendo mídia…"
+            t::converting()
         } else if e.typing {
             if e.layer().is_some_and(|l| l.kind == Kind::Drawing) {
-                "Digite .:+*xoOX#@  •  Enter muda a linha  •  Esc conclui"
+                t::draw_hint()
             } else {
-                "Digite o texto ASCII  •  Enter conclui"
+                t::text_hint()
             }
         } else {
             &e.status
@@ -210,7 +203,7 @@ impl Panel {
         c.label(Area(28, 687, 490, 36), status, 14, ACCENT, DT_LEFT, false);
         c.label(
             Area(527, 687, 112, 36),
-            "DURAÇÃO",
+            t::duration(),
             13,
             MUTED,
             DT_RIGHT,
@@ -222,7 +215,7 @@ impl Panel {
         c.icon(Area(RIGHT - 4, 108, 26, 44), '\u{e81e}', 20, ACCENT);
         c.label(
             Area(RIGHT + 30, 108, 115, 44),
-            "Camadas",
+            t::layers(),
             21,
             TEXT,
             DT_LEFT,
@@ -250,11 +243,11 @@ impl Panel {
             let y = 173 + row as i32 * 34;
             let label = match l.kind {
                 Kind::Clip => l.source.trim_end_matches(".glifo"),
-                Kind::Stars => "Estrelas",
-                Kind::Particles => "Partículas",
+                Kind::Stars => t::stars(),
+                Kind::Particles => t::particles(),
                 Kind::Text if !l.source.is_empty() => &l.source,
-                Kind::Text => "Texto",
-                Kind::Drawing => "Desenho ASCII",
+                Kind::Text => t::text(),
+                Kind::Drawing => t::ascii_drawing(),
             };
             let r = Area(RIGHT, y, W, 30);
             let a = Action::Edit(Select(i));
@@ -304,7 +297,7 @@ impl Panel {
         let Some(l) = e.layer() else {
             c.label(
                 Area(RIGHT, 182, W, 33),
-                "Adicione uma camada",
+                t::add_layer(),
                 18,
                 TEXT,
                 DT_LEFT,
@@ -312,7 +305,7 @@ impl Panel {
             );
             c.label(
                 Area(RIGHT, 217, W, 33),
-                "Use as opções abaixo da prévia.",
+                t::layer_hint(),
                 15,
                 MUTED,
                 DT_LEFT,
@@ -326,10 +319,10 @@ impl Panel {
             (
                 940,
                 76,
-                if l.visible { "Ocultar" } else { "Exibir" },
+                if l.visible { t::hide() } else { t::show() },
                 Toggle,
             ),
-            (1022, 74, "Excluir", Delete),
+            (1022, 74, t::delete(), Delete),
         ] {
             button(self, x, 313, w, title, a, false)
         }
@@ -338,9 +331,9 @@ impl Panel {
         c.label(
             Area(RIGHT, 367, 155, 32),
             if e.playing || e.time == 0 {
-                "POSIÇÃO BASE"
+                t::base_pose()
             } else {
-                "QUADRO-CHAVE"
+                t::keyframe()
             },
             13,
             MUTED,
@@ -353,7 +346,7 @@ impl Panel {
                 994,
                 367,
                 102,
-                if e.typing { "Concluir" } else { "Digitar" },
+                if e.typing { t::done() } else { t::type_text() },
                 Type,
                 e.typing,
             )
@@ -366,8 +359,8 @@ impl Panel {
         for (i, (name, v, step)) in [
             ("Horizontal", pose.x, 4),
             ("Vertical", pose.y, 2),
-            ("Escala", pose.scale, 10),
-            ("Opacidade", pose.opacity, 10),
+            (t::scale(), pose.scale, 10),
+            (t::opacity(), pose.opacity, 10),
         ]
         .into_iter()
         .enumerate()
@@ -396,9 +389,9 @@ impl Panel {
             c.round(r, 6, color)
         }
         let effect = match l.effect {
-            Motion::None => "Efeito • nenhum",
-            Motion::Float => "Efeito • flutuar",
-            Motion::Pulse => "Efeito • pulsar",
+            Motion::None => t::no_effect(),
+            Motion::Float => t::float_effect(),
+            Motion::Pulse => t::pulse_effect(),
         };
         button(
             self,
@@ -416,9 +409,9 @@ impl Panel {
             668,
             W,
             if key && !e.playing {
-                "Remover quadro-chave"
+                t::remove_key()
             } else {
-                "+ Quadro-chave"
+                t::add_key()
             },
             Key,
             true,

@@ -1,4 +1,5 @@
 use super::{Composition, Project, invalid, local_file};
+use crate::i18n::t;
 use std::{
     fs::{self, File},
     io::{self, Read, Write},
@@ -12,7 +13,7 @@ fn read(path: &Path) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     File::open(path)?.take(LIMIT + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > LIMIT {
-        return Err(invalid("Projeto maior que 1 MiB"));
+        return Err(invalid(t::project_large()));
     }
     Ok(bytes)
 }
@@ -78,7 +79,7 @@ impl Session {
         next.load(&self.folder, project)?;
         let bytes = serde_json::to_vec_pretty(next.project())?;
         if bytes.len() as u64 > LIMIT {
-            return Err(invalid("Projeto maior que 1 MiB"));
+            return Err(invalid(t::project_large()));
         }
         // Both writers hold this OS lock only for compare + replace. A crash releases it.
         let guard = File::options()
@@ -87,13 +88,9 @@ impl Session {
             .create(true)
             .truncate(false)
             .open(local_file(&self.folder, "Studio.lock")?)?;
-        guard
-            .try_lock()
-            .map_err(|_| invalid("Projeto ocupado. Tente novamente."))?;
+        guard.try_lock().map_err(|_| invalid(t::busy()))?;
         if self.bytes != live(&self.folder)? {
-            return Err(invalid(
-                "O projeto mudou em outro editor. Atualize antes de editar.",
-            ));
+            return Err(invalid(t::changed()));
         }
         let temp = self.folder.join(format!(
             ".studio-{}-{}.tmp",
@@ -118,7 +115,7 @@ impl Session {
     }
     pub fn snapshot(&self, name: &str) -> io::Result<()> {
         if !name.ends_with(".glifo-project") || name.eq_ignore_ascii_case(LIVE) {
-            return Err(invalid("Use um nome novo com a extensão .glifo-project"));
+            return Err(invalid(t::new_name()));
         }
         let bytes = serde_json::to_vec_pretty(self.project())?;
         File::create_new(local_file(&self.folder, name)?)?.write_all(&bytes)

@@ -1,4 +1,5 @@
 use super::*;
+use glifo::i18n::t;
 use glifo::playlist::{INTERVALS, Transition};
 
 pub const ROWS: usize = 5;
@@ -35,10 +36,10 @@ impl Rotation {
             '\r' => {
                 let n = text.parse::<u16>().unwrap_or(9999);
                 if text.len() != 4 || n >= 2400 || n % 100 >= 60 {
-                    return Err("Digite quatro números entre 0000 e 2359.".into());
+                    return Err(t::time_invalid().into());
                 }
                 if !self.list.set_time(*i, n / 100 * 60 + n % 100) {
-                    return Err("Já existe uma cena nesse horário.".into());
+                    return Err(t::time_taken().into());
                 }
                 self.typing = None;
                 return Ok(true);
@@ -53,7 +54,7 @@ impl Screen {
     fn start_list(&mut self) -> Result<(), String> {
         let before = (self.draft, self.asset.clone(), self.page);
         if !self.restore_list() {
-            return Err("Adicione uma cena disponível à playlist.".into());
+            return Err(t::need_track().into());
         }
         if let Err(e) = self.attach() {
             (self.draft, self.asset, self.page) = before;
@@ -104,7 +105,7 @@ impl Screen {
                 let i = r
                     .list
                     .add(self.draft.scene, &name)
-                    .ok_or("A playlist já tem 64 cenas.")?;
+                    .ok_or(t::track_limit())?;
                 r.page = i / ROWS;
             }
             Command::Page(i) => {
@@ -113,8 +114,8 @@ impl Screen {
             }
             Command::Preview(i) => {
                 if let Some(t) = list.tracks.get(i) {
-                    let (scene, asset) = resolve(vec![t.scene], self.asset.clone())
-                        .ok_or("Arquivo indisponível na pasta Wallpapers.")?;
+                    let (scene, asset) =
+                        resolve(vec![t.scene], self.asset.clone()).ok_or(t::file_missing())?;
                     r.following = self
                         .wallpaper
                         .as_ref()
@@ -141,7 +142,7 @@ impl Screen {
             Command::Favorite(i) if i < list.tracks.len() => list.tracks[i].favorite ^= true,
             Command::Only => {
                 if !list.tracks.iter().any(|t| t.favorite) {
-                    return Err("Marque uma estrela na lista primeiro.".into());
+                    return Err(t::star_first().into());
                 }
                 list.favorites_only ^= true;
             }

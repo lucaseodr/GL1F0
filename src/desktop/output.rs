@@ -1,5 +1,6 @@
 //! One player and one source grid, with a native surface per physical display.
 use super::*;
+use crate::i18n::t;
 use crate::panorama::Rect;
 
 impl Monitor {
@@ -44,7 +45,7 @@ impl Output {
                 frame,
             ));
         }
-        let host = host(true).ok_or("Camada de fundo do Explorer indisponível.")?;
+        let host = host(true).ok_or(t::no_desktop())?;
         Self::span(members, pitch, |m| Surface::attach(&host, m, true))
     }
 
@@ -53,8 +54,7 @@ impl Output {
         pitch: usize,
         mut attach: impl FnMut(&Monitor) -> Result<Surface, &'static str>,
     ) -> Result<(Self, Frame), &'static str> {
-        let bounds = Rect::bounds(members.iter().map(Monitor::rect))
-            .ok_or("Área do panorama inválida ou muito grande.")?;
+        let bounds = Rect::bounds(members.iter().map(Monitor::rect)).ok_or(t::invalid_span())?;
         let mut tiles = Vec::with_capacity(members.len());
         for m in members {
             let surface = attach(m)?;

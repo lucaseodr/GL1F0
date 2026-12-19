@@ -8,6 +8,7 @@ mod window;
 
 #[cfg(windows)]
 fn main() {
+    glifo::i18n::Language::Auto.apply();
     match window::Window::open() {
         Ok(Some(window)) => studio::run(window),
         Ok(None) => (),

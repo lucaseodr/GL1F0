@@ -1,3 +1,4 @@
+use glifo::i18n::t;
 mod editor;
 mod gallery;
 mod library;
@@ -301,16 +302,16 @@ impl Panel {
             0
         };
         for (i, (x, w, icon, title, a)) in [
-            (184, 128, '\u{e80a}', "Biblioteca", Action::Edit(Edit::Exit)),
+            (184, 128, '\u{e80a}', t::library(), Action::Edit(Edit::Exit)),
             (
                 314,
                 115,
                 '\u{e8fd}',
-                "Playlists",
+                t::playlists(),
                 Action::List(crate::studio::rotation::Command::Open),
             ),
-            (431, 99, '\u{e790}', "Studio", Action::Edit(Edit::Enter)),
-            (532, 148, '\u{e713}', "Preferências", Action::Preferences),
+            (431, 99, '\u{e790}', t::studio(), Action::Edit(Edit::Enter)),
+            (532, 148, '\u{e713}', t::preferences(), Action::Preferences),
         ]
         .into_iter()
         .enumerate()
@@ -344,7 +345,7 @@ impl Panel {
             c.icon(Area(937, 13, 32, 44), '\u{e774}', 17, MUTED);
             c.label(
                 Area(974, 13, 158, 44),
-                "Todas as telas",
+                t::all_displays(),
                 15,
                 MUTED,
                 DT_LEFT,
@@ -379,13 +380,13 @@ impl Panel {
             );
             let m = &screen.monitor;
             if stride < 128 {
-                c.label(r, &format!("T{}", m.number), 15, color, DT_CENTER, true);
+                c.label(r, &t::short_display(m.number), 15, color, DT_CENTER, true);
                 continue;
             }
             c.icon(Area(x + 9, 12, 34, 47), '\u{e7f4}', 21, color);
             c.label(
                 Area(x + 50, 15, r.2 - 51, 21),
-                &format!("Tela {}", m.number),
+                &t::display(m.number),
                 15,
                 if selected { ACCENT } else { TEXT },
                 DT_LEFT,
@@ -609,7 +610,7 @@ mod tests {
                 displays.controls.visible = true;
                 let style = &mut displays.screens[0].draft.visual;
                 style.palette = Some(
-                    crate::studio::appearance::PALETTES[0]
+                    crate::studio::appearance::palettes()[0]
                         .1
                         .map(glifo::visual::Color),
                 );

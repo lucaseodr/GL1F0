@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::{clip::Fit, scenes::SCENES, visual::Visual};
 use std::{fs, io, path::PathBuf};
 
@@ -185,7 +186,7 @@ impl Settings {
 
     pub fn save_for(self, key: &str) -> io::Result<()> {
         let path = Self::path()
-            .ok_or_else(|| io::Error::other("LOCALAPPDATA indisponível"))?
+            .ok_or_else(|| io::Error::other(t::no_appdata()))?
             .with_file_name(PROFILES);
         fs::create_dir_all(path.parent().unwrap())?;
         let profiles = match fs::read_to_string(&path) {

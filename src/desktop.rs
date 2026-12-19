@@ -1,5 +1,6 @@
 //! Own only our child window. Never hide, move or destroy an Explorer window.
 use crate::Frame;
+use crate::i18n::t;
 mod damage;
 mod dib;
 mod gpu;
@@ -88,9 +89,7 @@ unsafe extern "system" fn surface_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPA
 
 impl Surface {
     pub fn on(monitor: &Monitor) -> Result<Self, &'static str> {
-        let host = host(true).ok_or(
-            "O Explorer não disponibilizou a camada de fundo. Verifique se há outro wallpaper ativo.",
-        )?;
+        let host = host(true).ok_or(t::explorer_layer())?;
         Self::attach(&host, monitor, true)
     }
 
@@ -131,7 +130,7 @@ impl Surface {
             if hwnd.is_null() {
                 #[cfg(test)]
                 eprintln!("{}", std::io::Error::last_os_error());
-                return Err("Não foi possível criar a superfície no Explorer.");
+                return Err(t::explorer_surface());
             }
             let surface = Self {
                 hwnd,
@@ -153,7 +152,7 @@ impl Surface {
                     SWP_NOACTIVATE | if visible { SWP_SHOWWINDOW } else { 0 },
                 ) == 0
             {
-                return Err("Não foi possível posicionar a cena atrás dos ícones.");
+                return Err(t::behind_icons());
             }
             Ok(surface)
         }

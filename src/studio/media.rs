@@ -1,3 +1,4 @@
+use glifo::i18n::t;
 use glifo::{clip::Clip, settings::CUSTOM};
 use std::{
     fs, io,
@@ -81,26 +82,21 @@ impl Asset {
     }
 }
 
-pub(super) fn choose(hwnd: HWND, filter: &[u16], title: *const u16, dir: &Path) -> Option<PathBuf> {
+pub(super) fn choose(hwnd: HWND, filter: &[u16], title: &str, dir: &Path) -> Option<PathBuf> {
     file_dialog(hwnd, filter, title, dir, false)
 }
 pub(super) fn save_json(hwnd: HWND, filter: &[u16], dir: &Path) -> Option<PathBuf> {
-    file_dialog(hwnd, filter, w!("Salvar novo preset visual"), dir, true)
+    file_dialog(hwnd, filter, t::save_visual(), dir, true)
 }
-fn file_dialog(
-    hwnd: HWND,
-    filter: &[u16],
-    title: *const u16,
-    dir: &Path,
-    save: bool,
-) -> Option<PathBuf> {
+fn file_dialog(hwnd: HWND, filter: &[u16], title: &str, dir: &Path, save: bool) -> Option<PathBuf> {
+    let title: Vec<_> = title.encode_utf16().chain([0]).collect();
     let mut path = vec![0u16; 32768];
     let initial: Vec<_> = dir.as_os_str().encode_wide().chain([0]).collect();
     let mut dialog = OPENFILENAMEW {
         lStructSize: size_of::<OPENFILENAMEW>() as u32,
         hwndOwner: hwnd,
         lpstrFilter: filter.as_ptr(),
-        lpstrTitle: title,
+        lpstrTitle: title.as_ptr(),
         lpstrFile: path.as_mut_ptr(),
         nMaxFile: path.len() as u32,
         lpstrInitialDir: initial.as_ptr(),
@@ -167,28 +163,18 @@ impl Import {
         let folder = folder()?;
         fs::create_dir_all(&folder)?;
         let (title, types) = if open {
-            (
-                w!("Abrir wallpaper"),
-                "Wallpapers ASCII (*.glifo)\0*.glifo\0\0",
-            )
+            (t::open_wallpaper(), t::clip_filter())
         } else {
-            (
-                w!("Escolha uma imagem, animação ou vídeo"),
-                "Imagens e vídeos\0*.gif;*.png;*.apng;*.jpg;*.jpeg;*.webp;*.mp4;*.mov;*.m4v;*.avi;*.wmv;*.webm\0\0",
-            )
+            (t::pick_media(), t::media_filter())
         };
         let filter: Vec<_> = types.encode_utf16().collect();
         let Some(source) = choose(hwnd, &filter, title, &folder) else {
             return Ok(None);
         };
         let recipe = if style {
-            let filter: Vec<_> = "Receitas JSON\0*.json\0\0".encode_utf16().collect();
-            let Some(path) = choose(
-                hwnd,
-                &filter,
-                w!("Escolha o estilo em JSON"),
-                folder.parent().unwrap(),
-            ) else {
+            let filter: Vec<_> = t::recipe_filter().encode_utf16().collect();
+            let Some(path) = choose(hwnd, &filter, t::pick_style(), folder.parent().unwrap())
+            else {
                 return Ok(None);
             };
             Some(path)
@@ -238,13 +224,12 @@ impl Import {
             if let Some(style) = self.recipe {
                 cmd.arg(style);
             }
-            let result = cmd.output().map_err(|e| {
-                io::Error::other(format!("Verifique glifo-create.exe ao lado do player. {e}"))
-            })?;
+            let result = cmd
+                .output()
+                .map_err(|e| io::Error::other(t::check_converter(e)))?;
             if !result.status.success() {
-                return Err(io::Error::other(format!(
-                    "Falha na conversão. {}",
-                    String::from_utf8_lossy(&result.stderr)
+                return Err(io::Error::other(t::conversion_failed(
+                    String::from_utf8_lossy(&result.stderr),
                 )));
             }
             out
@@ -338,7 +323,7 @@ mod tests {
     #[test]
     fn opening_library_files_reuses_the_original_name_and_id() {
         let root = std::env::temp_dir().join(format!("glifo-open-{}", std::process::id()));
-        let folder = root.join("Wallpapers");
+        let folder = root.join(t::wallpapers());
         fs::create_dir_all(&folder).unwrap();
         let file = folder.join("Gato orbital (2).glifo");
         write_clip(&file, 0x40ffffff);
@@ -361,7 +346,7 @@ mod tests {
     #[test]
     fn a_different_external_clip_with_the_same_name_keeps_both_files() {
         let root = std::env::temp_dir().join(format!("glifo-collision-{}", std::process::id()));
-        let folder = root.join("Wallpapers");
+        let folder = root.join(t::wallpapers());
         fs::create_dir_all(&folder).unwrap();
         let local = folder.join("Gato.glifo");
         let external = root.join("Gato.glifo");

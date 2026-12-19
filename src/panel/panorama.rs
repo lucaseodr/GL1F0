@@ -54,7 +54,7 @@ impl Panel {
         if caption {
             c.label(
                 Area(outer.0 + 22, outer.1 + 14, 200, 24),
-                "ÁREA VIRTUAL",
+                t::virtual_area(),
                 13,
                 ACCENT,
                 DT_LEFT,
@@ -62,7 +62,7 @@ impl Panel {
             );
             c.label(
                 Area(outer.0 + outer.2 - 310, outer.1 + 14, 288, 24),
-                &format!("{} telas   /   {} × {}", s.members.len(), b.width, b.height),
+                &t::displays_size(s.members.len(), b.width, b.height),
                 13,
                 TEXT,
                 DT_RIGHT,
@@ -70,7 +70,7 @@ impl Panel {
             );
             c.label(
                 Area(outer.0, outer.1 + outer.3 - 47, outer.2, 26),
-                "A posição das telas segue a configuração do Windows.",
+                t::display_layout(),
                 14,
                 MUTED,
                 DT_CENTER,
@@ -91,7 +91,7 @@ impl Panel {
             if caption && area.2 >= 85 {
                 c.label(
                     Area(area.0 + 2, area.1 - 31, area.2 - 4, 25),
-                    &format!("Tela {}", m.number),
+                    &t::display(m.number),
                     14,
                     TEXT,
                     DT_LEFT,
