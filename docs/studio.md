@@ -1,15 +1,23 @@
 # GL1F0 Studio
 
+## Instalação e dados
+
+O instalador pede duas pastas separadas. A primeira recebe o programa, o conversor e o servidor MCP. A segunda guarda `Wallpapers`, `Presets`, preferências, perfis e playlists. Você pode escolher outro disco. Use uma pasta gravável e dedicada para cada uma. O atalho **Pasta de dados** do menu Iniciar abre a segunda pasta.
+
+Ao migrar do ZIP, marque **Copiar projetos e wallpapers de uma versão portátil** e selecione a pasta que contém `Wallpapers`. O instalador copia mídias convertidas, projetos e presets sem substituir arquivos com o mesmo nome. Para conservar também as preferências e playlists da edição portátil, mantenha a pasta de dados padrão `%LOCALAPPDATA%\Glifo` ou copie os arquivos de configuração para o novo destino com o Studio fechado.
+
+Para atualizar, encerre o GL1F0 pela bandeja, feche o cliente MCP e mantenha as pastas anteriores. Escolher uma nova pasta de dados não move os arquivos da antiga. A desinstalação preserva os dados. No ZIP, `Wallpapers` e `Presets` ficam ao lado do executável e as configurações ficam em `%LOCALAPPDATA%\Glifo`.
+
 ## Biblioteca
 
 Abra **GL1F0-Studio.exe**. Selecione a tela no topo e clique em uma capa para ver a animação na lateral. Confira o destino, a grade e o limite de FPS antes de aplicar.
 
 ![Galeria de cenas e prévia lateral de Órbita](Biblioteca.png)
 
-- Escolha **Espaço**, **Paisagens**, **Abstratos** ou **Meus arquivos** para filtrar as capas. **Tudo** reúne os grupos.
+- Escolha **Espaço**, **Paisagens**, **Abstratos**, **Anime** ou **Meus arquivos** para filtrar as capas. **Tudo** reúne os grupos.
 - Pressione **Ctrl+F** e digite parte do nome. A pesquisa aceita nomes sem acentos. **Enter** e **Esc** tiram o foco do campo. O **×** limpa a pesquisa.
 - Use a roda do mouse, as setas da galeria ou **Page Up** e **Page Down** para mudar de página. As teclas **1 a 9** selecionam as capas na ordem de leitura.
-- **Meus arquivos** mostra os arquivos `.glifo` em `Wallpapers` ao lado do aplicativo. Pressione **F5** para atualizar depois de copiar arquivos pelo Explorer. Abrir um item dessa pasta conserva o original.
+- **Meus arquivos** mostra os arquivos `.glifo` na pasta `Wallpapers`. Pressione **F5** para atualizar depois de copiar arquivos pelo Explorer. Abrir um item dessa pasta conserva o original.
 - **Personalizar** abre a prévia maior com **Reprodução**, **Visual** e **Interação**. Use **Voltar à biblioteca** para voltar à galeria.
 
 ## Mídia e enquadramento
@@ -62,7 +70,7 @@ Os dois primeiros modos têm intervalos de 15 segundos, 1, 5, 15, 30 ou 60 minut
 
 **Espaço** pausa ou retoma o monitor. Na aba Playlists, **Enter** inicia ou para a lista fora da edição de horário. **Parar playlist** mantém o wallpaper atual. Aplicar uma cena pela Biblioteca ou usar **Ctrl+Enter** encerra a rotação nas telas afetadas e preserva as listas.
 
-O Studio salva as listas em `%LOCALAPPDATA%\Glifo\studio-playlists.json`. A edição básica usa `playlists.json`. Arquivos de mídia ficam na pasta `Wallpapers` ao lado do executável. Ao mudar de versão portátil, copie seus arquivos personalizados mantendo os nomes. Em **Preferências**, ative **Restaurar cenas ao abrir** para reiniciar as listas ativas. O modo em ordem recomeça da primeira cena, o aleatório faz novo sorteio e a programação usa a hora local.
+O Studio salva as listas em `studio-playlists.json` na pasta de dados. A edição básica usa `playlists.json`. Arquivos de mídia ficam na pasta `Wallpapers`. Ao mudar de versão portátil, copie seus arquivos personalizados mantendo os nomes. Em **Preferências**, ative **Restaurar cenas ao abrir** para reiniciar as listas ativas. O modo em ordem recomeça da primeira cena, o aleatório faz novo sorteio e a programação usa a hora local.
 
 ## Aplicar wallpapers pela Biblioteca
 
@@ -107,7 +115,7 @@ O Studio analisa o som do sistema em memória via WASAPI, sem microfone, gravaç
 
 ## Personalização ao vivo
 
-1. Em **Biblioteca**, escolha a tela e uma das quinze cenas ou abra um arquivo `.glifo`. Abra **Personalizar → Visual**.
+1. Em **Biblioteca**, escolha a tela e uma das 17 cenas ou abra um arquivo `.glifo`. Abra **Personalizar → Visual**.
 2. Se a cena já estiver aplicada nessa tela, **Prévia ao vivo** mostra os ajustes no monitor e no painel. Se você escolheu outra cena, a prévia fica no painel até a aplicação. Trocar de monitor, voltar a Reprodução ou ocultar a janela devolve ao desktop a última aparência aplicada. Os rascunhos continuam disponíveis enquanto o app estiver aberto.
 3. **Aplicar na tela** confirma e salva o rascunho do monitor selecionado. Para repetir apenas o estilo em outra cena, salve e abra um preset.
 4. **Reverter** recupera o visual aplicado na tela ou os padrões quando não há cena ativa. **Padrões** restaura também o tamanho e a velocidade originais. Ambos preservam a cena, o limite de FPS e a pausa automática.
@@ -146,7 +154,7 @@ Em **Preferências**, as opções valem para o aplicativo inteiro e são salvas 
 - **Modo jogo** pausa as cenas em todos os monitores durante o sinal de jogo Direct3D em tela cheia do Windows. Alguns jogos em janela sem bordas dependem da pausa automática por monitor.
 - **Atalhos globais** permite usar Ctrl + Alt + F9 para pausar ou retomar as cenas aplicadas e Ctrl + Alt + F10 para ocultar ou abrir o painel. Se o Windows já reservou um desses atalhos, a opção fica desligada.
 
-O player tenta recuperar superfícies perdidas quando o Explorer reinicia, mantendo as cenas aplicadas e os rascunhos separados. Os intervalos entre tentativas vão de 1 a 30 segundos. A versão Studio mantém as preferências em `%LOCALAPPDATA%\Glifo\studio-daily.json`.
+O player tenta recuperar superfícies perdidas quando o Explorer reinicia, mantendo as cenas aplicadas e os rascunhos separados. Os intervalos entre tentativas vão de 1 a 30 segundos. A versão Studio mantém as preferências em `studio-daily.json` na pasta de dados.
 
 ## Criar no painel
 
@@ -160,13 +168,13 @@ Abra **Studio** para editar o projeto de exemplo. Use **Salvar cópia** antes de
 4. Durante a reprodução, os ajustes mudam a pose inicial. Clique na linha do tempo para pausar e escolher um instante. Ajuste a posição, a escala ou a opacidade para criar uma chave. Clique na marca laranja para editar ou remover a chave. O movimento volta à pose inicial no fim do ciclo. Espaço pausa ou retoma. As setas do teclado avançam ou voltam 33 ms.
 5. **Exportar para a tela** gera um novo arquivo na pasta `Wallpapers` e volta à prévia da tela escolhida. Confira e clique em **Aplicar**. Se estiver usando o player anterior, remova a cena antiga desse monitor antes de aplicar no Studio para evitar sobreposição.
 
-O Studio usa o perfil separado `%LOCALAPPDATA%\Glifo\studio.txt` na compilação com a opção `lab`. O projeto ativo é `Wallpapers\Studio.glifo-project`. Cada alteração é salva automaticamente. **Desfazer** (Ctrl+Z) e **Refazer** (Ctrl+Y) funcionam na sessão do editor. Uma cópia editável precisa dos arquivos .glifo referenciados na mesma pasta. Para compartilhar só a reprodução, basta enviar o arquivo exportado.
+O Studio usa o perfil separado `studio.txt` na pasta de dados na compilação com a opção `lab`. O projeto ativo é `Wallpapers\Studio.glifo-project`. Cada alteração é salva automaticamente. **Desfazer** (Ctrl+Z) e **Refazer** (Ctrl+Y) funcionam na sessão do editor. Uma cópia editável precisa dos arquivos .glifo referenciados na mesma pasta. Para compartilhar só a reprodução, basta enviar o arquivo exportado.
 
 A grade tem 320 × 120 células. Um projeto aceita 12 camadas, 64 chaves por camada, duração de 100 ms a 14 s e até 128 MiB de mídias decodificadas. A exportação gera até 420 quadros. Conteúdo estático ocupa um único quadro. A primeira animação visível de mesma duração com até 420 quadros fornece os intervalos da exportação, com amostras extras nas pausas longas. Nos demais casos a amostragem é de aproximadamente 30 FPS.
 
 ## Conectar uma IA
 
-O servidor local **glifo-mcp.exe** usa MCP por stdio e roda sob demanda. No cliente MCP, configure o caminho absoluto para o executável como comando, sem argumentos. Mantenha os três executáveis juntos em uma pasta gravável.
+O servidor local **glifo-mcp.exe** usa MCP por stdio e roda sob demanda. No cliente MCP, configure o caminho absoluto para o executável como comando, sem argumentos. Mantenha os três executáveis juntos. O servidor usa a mesma pasta de dados do Studio.
 
 No Codex CLI, execute o comando abaixo dentro da pasta que contém os executáveis se quiser registrar a integração.
 

@@ -1,0 +1,13 @@
+name: Feature request
+description: Suggest a change to the player, editor or MCP
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How should GL1F0 handle it?

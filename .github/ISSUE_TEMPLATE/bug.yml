@@ -1,0 +1,16 @@
+name: Bug report
+description: Report a reproducible GL1F0 issue
+body:
+  - type: input
+    id: version
+    attributes:
+      label: GL1F0 version, installation type and Windows build
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps, expected result and actual result
+      description: Include display layout and GPU if relevant. Remove private paths, keys and media.
+    validations:
+      required: true
