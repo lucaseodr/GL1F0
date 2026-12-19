@@ -1,10 +1,11 @@
-"""Build and verify a Windows portable release. Python 3.11+, Git and the Windows SDK."""
+"""Build and verify a Windows installer and portable release. Python 3.11+, Git and the Windows SDK."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from hashlib import sha256
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,7 +58,38 @@ def dependencies(metadata, source, portable):
     portable["Licenses/INDEX.txt"] = ("\n".join(sorted(index)) + "\n").encode()
 
 
-def build(dist, offline):
+def compiler():
+    choices = [os.environ.get("ISCC"), ROOT / ".tools/inno/ISCC.exe",
+               shutil.which("iscc"), Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) /
+               "Inno Setup 6/ISCC.exe"]
+    for exe in choices:
+        if exe and Path(exe).is_file():
+            return Path(exe).resolve()
+    raise RuntimeError("Install Inno Setup 6.7.4 or set ISCC to the compiler path")
+
+
+def setup(folder, stage, art, isolated=False):
+    options = ["/DIsolatedTest=1"] if isolated else []
+    subprocess.run([compiler(), "/Q", f"/DVersion={VERSION}", f"/DSourceDir={folder}",
+                    f"/DArt={art}", f"/O{stage}", *options, ROOT / "installer/GL1F0.iss"], check=True)
+    path = stage / f"{NAME}-setup-x64.exe"
+    check(path.is_file() and path.stat().st_size > 0, "Missing setup")
+    return path
+
+
+def artwork(stage, output):
+    art = stage / "art"
+    art.mkdir()
+    icon = next(Path(m["out_dir"]) / "studio.ico" for m in map(json.loads, output.splitlines())
+                if m["reason"] == "build-script-executed" and m["package_id"].startswith("path+")
+                and (Path(m["out_dir"]) / "studio.ico").is_file())
+    shutil.copyfile(icon, art / "studio.ico")
+    subprocess.run(["cargo", "run", "--locked", "--release", "-p", "glifo-create", "--example",
+                    "branding", "--", art], check=True)
+    return art
+
+
+def build(dist, offline, installer=True):
     os.chdir(ROOT)
     check(sys.platform == "win32", "Build on Windows x64")
     if (ROOT / ".tools/cargo/bin/cargo.exe").is_file():
@@ -69,19 +101,32 @@ def build(dist, offline):
     if offline:
         os.environ["CARGO_NET_OFFLINE"] = "true"
     os.environ["CARGO_TARGET_DIR"] = str(ROOT / "target")
+    # Keep paths from the build host out of Rust diagnostics and MSVC debug records.
+    cargo = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
+    flags = [f"--remap-path-prefix={ROOT}=/glifo",
+             f"--remap-path-prefix={cargo}=/cargo",
+             "-Clink-arg=/PDBALTPATH:%_PDB%"]
+    os.environ["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
     os.environ.pop("GLIFO_PANEL_FIXTURE", None)
     dist.mkdir(exist_ok=True, parents=True)
     names = [NAME, f"{NAME}-windows-x64.zip", f"{NAME}-source.zip", f"{NAME}-SHA256SUMS.txt"]
+    if installer:
+        names.append(f"{NAME}-setup-x64.exe")
     for n in names:
         check(not (dist / n).exists(), f"Output already exists: {dist / n}")
     subprocess.run(["cargo", "test", *CARGO_FLAGS], check=True)
-    subprocess.run(["cargo", "build", *CARGO_FLAGS], check=True)
+    build_log = subprocess.check_output(["cargo", "build", *CARGO_FLAGS, "--message-format=json"])
     for script in ["tests/mcp.py", "creator/tests/bridge.py"]:
         subprocess.run([sys.executable, script], check=True)
     meta = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--all-features",
                                               "--format-version", "1", "--filter-platform", TARGET]))
     tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+    check(not any(n.endswith((".glifo", ".pfx", ".p12", ".gif")) or
+                  n.startswith((".tools/", "Wallpapers/", "Scenes/")) for n in tracked),
+          "Unexpected private file in source tree")
     source = {n: Path(n).read_bytes() for n in tracked if n and not n.startswith(("dist/", "target/"))}
+    check(tomllib.loads((ROOT / "creator/Cargo.toml").read_text("utf-8"))["package"]["version"] == VERSION,
+          "Creator version mismatch")
     portable = {n: source[n] for n in ("LICENSE", "COPYRIGHT")}
     for exe in ["glifo", "glifo-create", "glifo-mcp"]:
         filename = "GL1F0-Studio.exe" if exe == "glifo" else exe + ".exe"
@@ -102,12 +147,15 @@ def build(dist, offline):
         stage = Path(tmp)
         archive(stage / names[1], "GL1F0-Studio", portable)
         archive(stage / names[2], NAME + "-source", source)
-        checksums = "".join(f"{sha256((stage / n).read_bytes()).hexdigest()}  {n}\n" for n in names[1:3])
-        (stage / names[3]).write_text(checksums, encoding="utf-8", newline="\n")
         for n, data in portable.items():
             file = stage / NAME / n
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_bytes(data)
+        if installer:
+            setup(stage / NAME, stage, artwork(stage, build_log))
+        artifacts = names[1:3] + names[4:]
+        checksums = "".join(f"{sha256((stage / n).read_bytes()).hexdigest()}  {n}\n" for n in artifacts)
+        (stage / names[3]).write_text(checksums, encoding="utf-8", newline="\n")
         for n in names:
             (stage / n).rename(dist / n)
     print(checksums, end="")
@@ -117,5 +165,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--portable-only", action="store_true")
     args = parser.parse_args()
-    build(args.out.resolve(), args.offline)
+    build(args.out.resolve(), args.offline, not args.portable_only)
