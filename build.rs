@@ -9,7 +9,15 @@ fn main() {
     shaders();
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         #[cfg(windows)]
-        resources::embed();
+        {
+            resources::embed(
+                "glifo",
+                "GL1F0-Studio.exe",
+                "GL1F0 Studio - ASCII wallpapers",
+            );
+            #[cfg(feature = "mcp")]
+            resources::embed("glifo-mcp", "glifo-mcp.exe", "GL1F0 Studio - MCP server");
+        }
         println!("cargo:rerun-if-changed=glifo.manifest");
         println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
         println!("cargo:rustc-link-arg=/MANIFESTINPUT:glifo.manifest");

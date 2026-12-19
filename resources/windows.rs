@@ -53,9 +53,16 @@ fn compiler() -> PathBuf {
         .unwrap_or_else(|| "rc.exe".into())
 }
 
-pub fn embed() {
-    println!("cargo:rerun-if-changed=resources/windows.rs");
-    println!("cargo:rerun-if-changed=src/brand.rs");
+pub fn embed(bin: &str, filename: &str, description: &str) {
+    println!("cargo:rerun-if-changed={}", file!());
+    println!(
+        "cargo:rerun-if-changed={}",
+        std::path::Path::new(file!())
+            .parent()
+            .unwrap()
+            .join("../src/brand.rs")
+            .display()
+    );
     println!("cargo:rerun-if-env-changed=RC");
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     fs::write(out.join("studio.ico"), icon()).unwrap();
@@ -78,11 +85,11 @@ BEGIN
   BEGIN
     BLOCK "041604b0"
     BEGIN
-      VALUE "FileDescription", "GL1F0 Studio - Wallpapers ASCII\0"
+      VALUE "FileDescription", "{description}\0"
       VALUE "FileVersion", "{ver}\0"
       VALUE "ProductVersion", "{ver}\0"
       VALUE "ProductName", "GL1F0 Studio\0"
-      VALUE "OriginalFilename", "GL1F0-Studio.exe\0"
+      VALUE "OriginalFilename", "{filename}\0"
       VALUE "CompanyName", "Lucas Reis - lucaseodr\0"
       VALUE "LegalCopyright", "Copyright (C) 2026 Lucas Reis - lucaseodr\0"
     END
@@ -94,15 +101,13 @@ BEGIN
 END
 "#
     );
+    let res = format!("{bin}.res");
     fs::write(out.join("studio.rc"), rc).unwrap();
     let status = Command::new(compiler())
         .current_dir(&out)
-        .args(["/nologo", "/fo", "studio.res", "studio.rc"])
+        .args(["/nologo", "/fo", &res, "studio.rc"])
         .status()
         .expect("Windows SDK rc.exe required");
     assert!(status.success(), "failed to embed Windows resources");
-    println!(
-        "cargo:rustc-link-arg-bin=glifo={}",
-        out.join("studio.res").display()
-    );
+    println!("cargo:rustc-link-arg-bin={bin}={}", out.join(res).display());
 }
