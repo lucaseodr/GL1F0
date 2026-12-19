@@ -1,27 +1,10 @@
 //! A still portrait under a field of windblown maple leaves.
-use super::{
-    Frame,
-    canvas::{Canvas, Pose},
-    hash, mix, noise,
-};
-use crate::{
-    Cell,
-    clip::{Clip, Fit},
-    scenes::Scene,
-};
+use super::{Frame, hash, mix, noise};
+use crate::{Cell, clip::Fit, scenes::Scene};
 use std::f32::consts::TAU;
 
-const INK: u32 = 0x100d1b;
-const ICE: u32 = 0xeeffff;
-const RED: u32 = 0xff2341;
-const GOLD: u32 = 0xffc562;
 fn rand(i: u32) -> f32 {
     noise(hash(i))
-}
-
-// Older local editions carry all 16 frames. New editions store just this pose.
-pub(super) fn pose(clip: &Clip) -> usize {
-    10.min(clip.count() - 1)
 }
 
 #[derive(Default)]
@@ -39,11 +22,10 @@ pub(super) fn render(frame: &mut Frame, time: f32, fit: Fit, cache: &mut Layer) 
     // Pitch and surface size are fixed for the lifetime of this cache.
     if cache.fit != Some(fit) {
         let mut base = Frame::for_grid(frame.width, frame.height, frame.pitch());
-        if let Some(clip) = Scene::Ronin.local_clip() {
-            clip.render_fit(&mut base, pose(clip), fit);
-        } else {
-            fallback(&mut base);
-        }
+        Scene::Ronin
+            .built_in_clip()
+            .unwrap()
+            .render_fit(&mut base, 0, fit);
         cache.portrait = base.grid.unwrap();
         cache.fit = Some(fit);
     }
@@ -135,114 +117,6 @@ fn leaves(grid: &mut [u32], w: usize, h: usize, aspect: f32, time: f32) {
     }
 }
 
-fn fallback(frame: &mut Frame) {
-    let mut pixels = Vec::new();
-    let mut c = Canvas::new(frame, &mut pixels);
-    c.oval(0x470921, -80., 404., 372., 372.);
-    c.oval(0xc60e31, -80., 404., 357., 357.);
-    c.oval(0xf72e3a, -80., 404., 330., 330.);
-    for i in 0..21 {
-        let y = 130. + rand(i) * 560.;
-        let x = rand(i + 62) * 1100. - 550.;
-        c.line(0x8d0d28, (x, y), (x + 160., y), 6.);
-    }
-    for side in [-1., 1.] {
-        c.pose = Pose::new(0., 0., 0., side);
-        c.poly(
-            0x190f21,
-            &[
-                0, 690, 390, 530, 374, 550, 660, 361, 820, 484, 830, 914, 0, 914,
-            ],
-        );
-        c.poly(
-            0x492138,
-            &[425, 562, 665, 360, 803, 473, 654, 403, 560, 474, 584, 448],
-        );
-    }
-    c.pose = Pose::new(-64., 445., 0., 1.);
-    c.poly(
-        0x980e30,
-        &[
-            0, 0, 246, -38, 357, -13, 523, -60, 749, -38, 581, -21, 410, 36, 282, 32, 460, 138,
-            575, 146, 734, 116, 623, 187, 472, 199, 148, 80, 3, 92,
-        ],
-    );
-    c.poly(
-        0xff2749,
-        &[
-            110, 19, 263, -23, 373, -2, 528, -54, 731, -38, 538, -31, 411, 11, 289, 18, 421, 44,
-        ],
-    );
-    c.pose = Pose::new(-64., 0., 0., 1.);
-    c.poly(
-        INK,
-        &[
-            -358, 910, -274, 592, -138, 471, -138, 284, 122, 255, 110, 436, 265, 530, 420, 908,
-        ],
-    );
-    c.poly(
-        0x44314a,
-        &[
-            -366, 910, -288, 594, -126, 473, -196, 595, -258, 649, -183, 609,
-        ],
-    );
-    c.poly(0xa83549, &[-302, 603, -119, 466, -180, 536]);
-    c.poly(
-        0x641b38,
-        &[
-            107, 455, 281, 536, 355, 779, 302, 719, 383, 913, 295, 872, 208, 589,
-        ],
-    );
-    c.poly(
-        0xc01431,
-        &[-150, 434, -7, 475, 147, 418, 197, 488, 32, 580, -148, 507],
-    );
-    c.poly(0xff5252, &[-151, 432, 1, 464, 155, 421, 42, 487, -72, 477]);
-    c.poly(0x5e182c, &[-166, 479, 91, 515, 188, 465, 57, 560]);
-    for i in 0..5 {
-        let y = 540. + i as f32 * 45.;
-        c.line(0x82374b, (157., y + 22.), (274., y), 14.);
-        c.line(GOLD, (159., y + 22.), (179., y + 18.), 8.);
-    }
-    c.pose = Pose::new(-78., 220., -0.13, 1.);
-    c.poly(0x381f30, &[-135, 82, 127, 58, 99, 181, 8, 232, -66, 209]);
-    c.poly(
-        INK,
-        &[
-            -147, 61, 131, 55, 90, 156, 121, 248, 74, 198, 82, 256, 40, 174, -101, 179, -126, 253,
-            -119, 166, -202, 262, -151, 142,
-        ],
-    );
-    c.line(RED, (-96., 143.), (-38., 153.), 15.);
-    c.line(ICE, (-88., 143.), (-54., 148.), 6.);
-    c.star(ICE, -63., 146., 22.);
-    c.poly(
-        INK,
-        &[
-            -343, 115, -64, -105, 71, -106, 360, 110, 295, 135, -249, 138,
-        ],
-    );
-    for i in -12..=12 {
-        let x = i as f32 * 26.;
-        c.line(0x643043, (x * 0.18, -91.), (x, 110.), 8.);
-    }
-    c.poly(
-        0xb45251,
-        &[-358, 123, -68, -107, 56, -107, -45, -88, -217, 48],
-    );
-    c.line(0xff7260, (-355., 121.), (355., 118.), 10.);
-    c.pose = Pose::new(-286., 796., -0.25, 1.);
-    c.line(0x8b4960, (-299., 0.), (13., 0.), 35.);
-    c.line(GOLD, (-4., -77.), (-4., 75.), 17.);
-    c.poly(
-        0xe54f66,
-        &[4, -21, 570, -21, 994, -61, 919, -13, 508, 15, 4, 12],
-    );
-    c.poly(ICE, &[4, 1, 518, 0, 941, -37, 905, -14, 480, 16, 4, 11]);
-    c.star(ICE, 441., -5., 42.);
-    c.finish(frame);
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -254,9 +128,10 @@ mod tests {
             render(&mut frame, 0., fit, &mut layer);
             let base = layer.portrait.clone();
             let ptr = layer.portrait.as_ptr();
-            if let Some(clip) = Scene::Ronin.local_clip() {
+            {
+                let clip = Scene::Ronin.built_in_clip().unwrap();
                 let mut expected = Frame::for_grid(1920, 1080, 6);
-                clip.render_fit(&mut expected, pose(clip), fit);
+                clip.render_fit(&mut expected, 0, fit);
                 assert!(expected.grid.unwrap() == base);
             }
             let start = frame.grid.clone().unwrap();

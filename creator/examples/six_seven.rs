@@ -1,4 +1,4 @@
-//! Prepare an optional local Six Seven scene from the supplied nine-frame GIF.
+//! Prepare the Six Seven scene from the supplied nine-frame GIF.
 //! cargo run --release -p glifo-create --example six_seven -- INPUT.gif OUTPUT_DIR
 mod ascii_loop;
 

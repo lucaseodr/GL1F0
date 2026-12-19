@@ -1,5 +1,5 @@
 //! ronin_leaves DIR ORIGINAL.glifo extracts the pose into DIR/Scenes.
-//! Run a copy of the example inside DIR without arguments for the preview.
+//! Run without arguments to preview the embedded edition.
 use glifo::{Frame, clip::Clip, scenes::Scene};
 use std::{
     fs::{self, File},
@@ -34,8 +34,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pose.save(&scenes.join("Ronin.glifo"))?;
         return Ok(());
     }
-    if !args.is_empty() || Scene::Ronin.local_clip().is_none_or(|c| c.count() != 1) {
-        return Err("Expected DIR ORIGINAL.glifo or a single pose beside the example".into());
+    if !args.is_empty() || Scene::Ronin.built_in_clip().is_none_or(|c| c.count() != 1) {
+        return Err("Expected DIR ORIGINAL.glifo or a single embedded pose".into());
     }
     let root = std::env::current_exe()?.parent().unwrap().to_owned();
     let mut still = Frame::new(1920, 1080, 6);

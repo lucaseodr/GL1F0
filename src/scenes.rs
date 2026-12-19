@@ -1,4 +1,3 @@
-mod canvas;
 mod dna;
 mod equalizer;
 mod matrix;
@@ -7,7 +6,6 @@ mod ocean;
 mod ronin;
 mod sakura;
 mod singularity;
-mod six_seven;
 mod terra;
 mod tokyo;
 mod void;
@@ -28,7 +26,6 @@ pub(crate) struct Cache {
     matrix: Vec<matrix::Stream>,
     terra: terra::Globe,
     singularity: Vec<singularity::Lens>,
-    illustration: Vec<u32>,
     ronin: ronin::Layer,
     iris: Vec<Iris>,
     aurora: Vec<AuroraColumn>,
@@ -100,22 +97,21 @@ pub const SCENES: [Scene; 17] = [
 ];
 
 impl Scene {
-    /// Optional local editions. Keep the same scene ID in the library,
-    /// playlists and profiles, and share one clip between all monitors.
-    pub fn local_clip(self) -> Option<&'static Clip> {
+    /// Compiled into Studio. Decode each grid once, shared by all displays.
+    pub fn built_in_clip(self) -> Option<&'static Clip> {
         use std::sync::OnceLock;
-        static SIX_SEVEN: OnceLock<Option<Clip>> = OnceLock::new();
-        static RONIN: OnceLock<Option<Clip>> = OnceLock::new();
-        let slot = match self {
-            Self::SixSeven => &SIX_SEVEN,
-            Self::Ronin => &RONIN,
-            _ => return None,
-        };
-        slot.get_or_init(|| {
-            let dir = std::env::current_exe().ok()?.with_file_name("Scenes");
-            Clip::load(&dir.join(format!("{}.glifo", self.name()))).ok()
-        })
-        .as_ref()
+        static SIX_SEVEN: OnceLock<Clip> = OnceLock::new();
+        static RONIN: OnceLock<Clip> = OnceLock::new();
+        match self {
+            Self::SixSeven => Some(SIX_SEVEN.get_or_init(|| {
+                Clip::embedded(include_bytes!("../assets/scenes/Six Seven.glifo"))
+            })),
+            Self::Ronin => Some(
+                RONIN
+                    .get_or_init(|| Clip::embedded(include_bytes!("../assets/scenes/Ronin.glifo"))),
+            ),
+            _ => None,
+        }
     }
 
     pub fn display_name(self) -> &'static str {
@@ -136,7 +132,7 @@ impl Scene {
         }
     }
 
-    /// Stable name for playlist storage and optional local clip paths.
+    /// Stable name for playlist storage and import tools.
     pub fn name(self) -> &'static str {
         match self {
             Self::Singularity => "Singularity",
@@ -163,7 +159,7 @@ impl Scene {
     pub fn playback_clip(self) -> Option<&'static Clip> {
         match self {
             Self::Ronin => None,
-            _ => self.local_clip(),
+            _ => self.built_in_clip(),
         }
     }
 
@@ -172,12 +168,8 @@ impl Scene {
     }
     pub fn poster(self, width: usize, height: usize) -> Frame {
         let mut frame = Frame::new(width, height, 3);
-        if let Some(clip) = self.local_clip() {
-            let cover = match self {
-                Self::Ronin => ronin::pose(clip),
-                _ => clip.count().saturating_sub(2),
-            };
-            clip.render(&mut frame, cover.min(clip.count() - 1));
+        if let Some(clip) = self.built_in_clip() {
+            clip.render(&mut frame, clip.count().saturating_sub(2));
         } else {
             self.render(&mut frame, 2.);
         }
@@ -203,10 +195,10 @@ impl Scene {
         }
         match self {
             Self::Ronin => ronin::render(frame, time, fit, &mut cache.ronin),
-            Self::SixSeven => match self.local_clip() {
-                Some(clip) => clip.render_fit(frame, clip.index((time * 1000.) as u64), fit),
-                None => six_seven::render(frame, time, &mut cache.illustration),
-            },
+            Self::SixSeven => {
+                let clip = self.built_in_clip().unwrap();
+                clip.render_fit(frame, clip.index((time * 1000.) as u64), fit)
+            }
             Self::Singularity => singularity::render(frame, time, &mut cache.singularity),
             Self::Terra => terra::render(frame, time, &mut cache.terra),
             Self::Matrix => matrix::render(frame, time, &mut cache.matrix),

@@ -144,7 +144,12 @@ def build(dist, offline, installer=True, test_installer=False, signed=None):
     meta = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--all-features",
                                               "--format-version", "1", "--filter-platform", TARGET]))
     tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
-    check(not any(n.endswith((".glifo", ".pfx", ".p12", ".gif")) or
+    scenes = {
+        "assets/scenes/Ronin.glifo": "90e3eaebdc88cafefc1afa52e65b422135e42d3df39c1b01cce35616fb11311d",
+        "assets/scenes/Six Seven.glifo": "193261ec068f401048bdfdd1ae8be37a5d7c5fdc3102f4fa901724e0aa22c222",
+    }
+    check({n for n in tracked if n.lower().endswith(".glifo")} == set(scenes), "Unexpected scene assets")
+    check(not any(n.lower().endswith((".pfx", ".p12", ".gif")) or
                   n.startswith((".tools/", "Wallpapers/", "Scenes/")) for n in tracked),
           "Unexpected private file in source tree")
     source = {n: Path(n).read_bytes() for n in tracked if n and not n.startswith(("dist/", "target/"))}
@@ -155,6 +160,9 @@ def build(dist, offline, installer=True, test_installer=False, signed=None):
         filename = "GL1F0-Studio.exe" if exe == "glifo" else exe + ".exe"
         binary = signed / filename if signed else ROOT / "target/release" / (exe + ".exe")
         portable[filename] = binary.read_bytes()
+    for n, expected in scenes.items():
+        check(sha256(source[n]).hexdigest() == expected and source[n] in portable["GL1F0-Studio.exe"],
+              f"Missing or unexpected built-in artwork: {n}")
     for file in ["Biblioteca", "Studio", "Preferencias", "Playlists", "Panorama", "Visual",
                  "Interacao", "Colecao"]:
         portable[f"Guia/{file}.png"] = source[f"docs/{file}.png"]

@@ -6,6 +6,8 @@
 /Wallpapers/
 /Scenes/
 *.glifo
+!/assets/scenes/Six Seven.glifo
+!/assets/scenes/Ronin.glifo
 .env
 .env.*
 *.pfx

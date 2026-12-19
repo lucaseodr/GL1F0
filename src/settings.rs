@@ -76,7 +76,7 @@ impl Settings {
         self.scene >= CUSTOM
             || SCENES
                 .get(self.scene)
-                .is_some_and(|s| s.local_clip().is_some())
+                .is_some_and(|s| s.built_in_clip().is_some())
     }
 
     // Pairs of (FPS index, cell pitch index). Playback speed is independent.

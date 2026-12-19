@@ -2085,20 +2085,12 @@ pub(crate) mod tests {
         assert!(first != player.frame.pixels());
         assert_eq!(player.last_frame, None);
         assert!(!player.tick(start + Duration::from_millis(120), true));
-        let path = std::env::current_exe()
-            .unwrap()
-            .with_file_name("Scenes")
-            .join("Ronin.glifo");
-        if !path.exists() {
-            assert!(!cfg.uses_clip());
-            return;
-        }
-        let clip = Scene::Ronin.local_clip().unwrap();
+        let clip = Scene::Ronin.built_in_clip().unwrap();
         assert!(cfg.uses_clip());
         assert_eq!(clip.size(), (272, 120));
-        assert!(matches!(clip.count(), 1 | 16));
+        assert_eq!(clip.count(), 1);
         let mut cover = Frame::new(288, 162, 3);
-        clip.render(&mut cover, if clip.count() == 1 { 0 } else { 10 });
+        clip.render(&mut cover, 0);
         assert_eq!(Scene::Ronin.poster(288, 162).pixels(), cover.pixels());
     }
 
@@ -2112,16 +2104,7 @@ pub(crate) mod tests {
         let mut player = Player::new(cfg, 960, 540);
         let start = player.last;
         assert!(player.tick(start, false));
-        let path = std::env::current_exe()
-            .unwrap()
-            .with_file_name("Scenes")
-            .join("Six Seven.glifo");
-        if !path.exists() {
-            assert!(!cfg.uses_clip());
-            assert!(player.tick(start + Duration::from_millis(60), false));
-            return;
-        }
-        let clip = Scene::SixSeven.local_clip().unwrap();
+        let clip = Scene::SixSeven.built_in_clip().unwrap();
         assert!(cfg.uses_clip());
         assert_eq!((clip.count(), clip.duration()), (9, 1260));
         assert_eq!(player.last_frame, Some(0));

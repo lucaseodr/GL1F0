@@ -99,8 +99,16 @@ impl Clip {
         Self::read(path, true)
     }
     fn read(path: &Path, poster: bool) -> io::Result<Self> {
-        let mut file = File::open(path)?;
+        let file = File::open(path)?;
         let bytes = file.metadata()?.len();
+        Self::decode(file, bytes, poster)
+    }
+
+    pub(crate) fn embedded(data: &'static [u8]) -> Self {
+        Self::decode(data, data.len() as u64, false).expect("validated built-in ASCII scene")
+    }
+
+    fn decode(mut file: impl Read, bytes: u64, poster: bool) -> io::Result<Self> {
         let mut header = [0; 12];
         file.read_exact(&mut header)?;
         if &header[..6] != MAGIC {
