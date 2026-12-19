@@ -180,7 +180,7 @@ dependencies = [
 
 [[package]]
 name = "glifo"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64 0.22.1",
  "png",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "glifo-create"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64 0.22.1",
  "gif",
