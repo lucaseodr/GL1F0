@@ -8,7 +8,13 @@
 
 ![Biblioteca e prévia por monitor](docs/Biblioteca.png)
 
+[Code signing policy](SECURITY.md#code-signing-policy) · [Privacidade](SECURITY.md#privacy-policy)
+
 ## Primeiros passos
+
+O app segue o idioma do Windows e usa inglês quando o idioma não é compatível. Em **Preferências → Idioma**, escolha Automático, PT-BR, EN ou ES. A mudança é imediata. O idioma do instalador é independente.
+
+Six Seven e Ronin são cenas ASCII originais de Lucas Reis, incorporadas ao executável. A invocação usa nove quadros. No Ronin, só as folhas se movem.
 
 1. Baixe o instalador `setup-x64.exe`. Escolha onde instalar o programa e onde guardar seus dados. Para usar sem instalar, extraia o ZIP portátil inteiro em uma pasta gravável e abra `GL1F0-Studio.exe`.
 2. Na **Biblioteca**, selecione o monitor, escolha uma cena e clique em **Aplicar na tela**. Use **Panorama** para unir as telas ou **Playlists** para alternar as cenas por horário.

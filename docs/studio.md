@@ -1,5 +1,9 @@
 # GL1F0 Studio
 
+## Idioma
+
+Abra **Preferências → Idioma** para alternar entre português brasileiro, inglês e espanhol. **Automático** segue o idioma de exibição do Windows e usa inglês como alternativa. O idioma do instalador é independente. Os nomes dos arquivos e dos projetos não mudam.
+
 ## Instalação e dados
 
 O instalador pede duas pastas separadas. A primeira recebe o programa, o conversor e o servidor MCP. A segunda guarda `Wallpapers`, `Presets`, preferências, perfis e playlists. Você pode escolher outro disco. Use uma pasta gravável e dedicada para cada uma. O atalho **Pasta de dados** do menu Iniciar abre a segunda pasta.
@@ -22,7 +26,7 @@ Abra **GL1F0-Studio.exe**. Selecione a tela no topo e clique em uma capa para ve
 
 ## Mídia e enquadramento
 
-Use **Importar mídia** uma vez. A Biblioteca, o Panorama e as Playlists compartilham **Meus arquivos**. O atalho **F5** atualiza a lista. Para voltar às cenas procedurais na faixa de miniaturas, clique em **Ver cenas**. Uma nova importação com resultado ASCII idêntico reutiliza o arquivo existente. Arquivos com o mesmo nome e conteúdo diferente ficam separados.
+Use **Importar mídia** uma vez. A Biblioteca, o Panorama e as Playlists compartilham **Meus arquivos**. O atalho **F5** atualiza a lista. Para voltar às cenas integradas na faixa de miniaturas, clique em **Ver cenas**. Uma nova importação com resultado ASCII idêntico reutiliza o arquivo existente. Arquivos com o mesmo nome e conteúdo diferente ficam separados.
 
 Se uma versão anterior criou cópias numeradas, como `Paisagem (2).glifo`, a galeria mostra uma só capa quando os arquivos são idênticos. Mantenha os arquivos usados por perfis, playlists ou projetos antigos. A pasta `Wallpapers` guarda as referências pelo nome.
 
