@@ -13,9 +13,13 @@ permissions:
 jobs:
   verify:
     runs-on: windows-2025
-    timeout-minutes: 35
+    timeout-minutes: 100
+    permissions:
+      actions: read
+      contents: read
     env:
       PYTHONUTF8: "1"
+      SIGNING: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -44,7 +48,66 @@ jobs:
           if ($proc.ExitCode) { throw 'Inno Setup installation failed' }
           "ISCC=$dest\ISCC.exe" >> $env:GITHUB_ENV
       - name: Test, package and verify migration
+        if: env.SIGNING != 'true'
         run: python scripts/release.py --test-installer
+      - name: Build and test the executables for signing
+        if: env.SIGNING == 'true'
+        shell: pwsh
+        run: |
+          python scripts/release.py --portable-only --out target/pre-sign
+          if ($LASTEXITCODE) { throw 'Pre-sign build failed' }
+          New-Item -ItemType Directory target/unsigned
+          Copy-Item target/pre-sign/GL1F0-*/*.exe target/unsigned/
+      - name: Stage executables for signing
+        if: env.SIGNING == 'true'
+        id: binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-binaries
+          path: target/unsigned/*.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Request approval for executables
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_BINARIES_CONFIG }}
+          github-artifact-id: ${{ steps.binaries.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: target/signed-binaries
+      - name: Package the verified signed executables
+        if: env.SIGNING == 'true'
+        run: python scripts/release.py --signed-binaries target/signed-binaries --test-installer
+      - name: Stage installer for signing
+        if: env.SIGNING == 'true'
+        id: setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-setup
+          path: dist/*-setup-x64.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Request approval for installer
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIG }}
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: target/signed-setup
+      - name: Verify the signed installer and refresh its checksum
+        if: env.SIGNING == 'true'
+        run: python scripts/release.py --finalize-signed-setup target/signed-setup
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name != 'pull_request'
         with:
@@ -69,4 +132,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check *-SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes --title "GL1F0 Studio $GITHUB_REF_NAME" ./*.exe ./*.zip ./*-SHA256SUMS.txt
+          echo "[Code signing policy](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/SECURITY.md#code-signing-policy)" > policy.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --notes-file policy.md --title "GL1F0 Studio $GITHUB_REF_NAME" ./*.exe ./*.zip ./*-SHA256SUMS.txt
