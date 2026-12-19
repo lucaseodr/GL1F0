@@ -2,44 +2,45 @@
 
 # GL1F0 Studio
 
-**Animated ASCII wallpapers for Windows x64.** A native Rust desktop player, a media converter and a local MCP server. Available in English, Brazilian Portuguese and Spanish.
+**English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-[Download for Windows](https://github.com/lucaseodr/GL1F0/releases/latest) · [Português](README.pt-BR.md) · [User guide (PT-BR)](docs/studio.md) · [Changelog](CHANGELOG.md)
+Animated ASCII wallpapers for **Windows x64**. Pick one of 17 scenes or turn an image, GIF or video into a wallpaper. Playback works offline.
 
-![GL1F0's scene library and live preview](docs/Library.png)
+[**Download for Windows**](https://github.com/lucaseodr/GL1F0/releases/latest) · [What's new](CHANGELOG.md#english) · [User guide in Portuguese](docs/studio.md)
 
-## Choose a wallpaper
+![Library with a live preview of Orbit on display 1](docs/Library.png)
 
-The app follows your Windows display language, with English as the fallback. Change it instantly in **Preferences → Language**. The installer has its own language selector.
+## Get started
 
-Select a monitor in **Library**, choose one of 17 built-in scenes, then click **Apply to display**. Pick **Panorama** to span displays. Use the tray icon to reopen or quit the player.
-
-- Six Seven and Ronin are embedded ASCII scenes by Lucas Reis. Six Seven plays the nine-frame summoning loop. In Ronin, only the leaves move.
-- Set speed, color, glyphs and frame rate per display. Schedule playlists or switch scenes at random.
-- Convert an image, GIF or video into ASCII. Use **Studio** to combine layers and keyframes.
-- Enable audio response or pointer effects. Playback runs offline. The optional converter can use an AI provider you configure.
-- Use Direct3D 11 or the GDI fallback. A 1080p frame at the small character size carries 320 × 120 cells, one packed 32-bit word per cell.
-
-## Install or run from a folder
-
-| Download | How to use it |
+| Download | How to run it |
 | --- | --- |
-| `setup-x64.exe` | Choose the application and data folders separately. Use the Start menu to launch Studio. Uninstalling keeps the data folder. |
-| `windows-x64.zip` | Extract the entire archive into a writable directory. Run `GL1F0-Studio.exe`. Keep the companion executables with the player. |
+| Installer (`…-setup-x64.exe`) | Choose separate folders for the app and your data. Open GL1F0 Studio from the Start menu. |
+| Portable ZIP (`…-windows-x64.zip`) | Extract the entire ZIP to a writable folder. Keep the files together and run `GL1F0-Studio.exe`. |
 
-Before updating, quit GL1F0 from the tray and close connected MCP clients. Keep the existing data folder to reuse your work. Changing the path leaves your previous data in place. The installer can copy projects and wallpapers from a portable folder. [Portable update instructions](docs/portable.txt).
+**Language** — Go to **Preferences → Language** to switch instantly between English, Brazilian Portuguese and Spanish. **Automatic** follows the Windows display language and defaults to English if yours is unavailable.
 
-## Build on Windows
+## Set a wallpaper
 
-Install stable Rust for `x86_64-pc-windows-msvc`, Visual Studio C++ Build Tools and the Windows SDK.
+1. In **Library**, select a display at the top and click a scene to preview it. Use **Import media** to add your own files.
+2. Select **Customize** to adjust colors, characters, animation speed and frame rate.
+3. Apply the scene using the button with the display number, such as **Apply to display 1**.
 
-```powershell
-cargo build --release --locked --workspace --all-features
-.\target\release\glifo.exe
-```
+Use **Playlists** to schedule changes on each display. In **Studio**, combine text, media and effects into your own scenes.
 
-To automate a project, point an MCP client at `glifo-mcp.exe` using stdio. Use `--workspace <folder>` to restrict the server to a dedicated project directory. [Tools and setup](docs/studio.md).
+With a wallpaper running, closing the window leaves GL1F0 in the system tray. Right-click its icon to reopen the app or choose **Exit GL1F0**.
 
-[Code signing policy](SECURITY.md#code-signing-policy) · [Privacy policy](SECURITY.md#privacy-policy) · [Contributing and packaging](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md)
+## Use multiple displays
 
-Copyright © 2026 Lucas Reis - lucaseodr · [GPL-3.0-only](LICENSE) · [Credits](COPYRIGHT)
+| What you want | What to do |
+| --- | --- |
+| A different wallpaper on each display | Choose a scene for each display, then press **Ctrl+Enter** to apply them together. |
+| The same wallpaper on every display | Select a scene and click **Apply to all**. |
+| One image across displays | Select **Panorama**, choose a scene and click **Apply panorama**. |
+
+For imported media, **Fit** keeps the whole image visible. **Fill** crops the edges to cover the screen without stretching the image.
+
+## Update GL1F0
+
+Exit GL1F0 from the system tray and close any connected MCP clients. Run the new installer and keep your existing data folder. If you're updating the portable version, extract it to a new folder and copy your `Wallpapers` and `Presets` folders from the previous version.
+
+[Privacy](SECURITY.md#privacy-policy) · [Code signing policy](SECURITY.md#code-signing-policy) · [Contributing](CONTRIBUTING.md) · [GPL-3.0-only](LICENSE) · [Credits](COPYRIGHT)

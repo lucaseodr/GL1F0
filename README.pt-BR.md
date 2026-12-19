@@ -2,36 +2,45 @@
 
 # GL1F0 Studio
 
-**Wallpapers animados em ASCII para Windows x64.** Escolha entre 17 cenas geradas em Rust, converta suas mídias ou monte uma composição no Studio. A reprodução funciona offline.
+[English](README.md) · **Português (Brasil)** · [Español](README.es.md)
 
-[Baixar para Windows](https://github.com/lucaseodr/GL1F0/releases/latest) · [English](README.md) · [Guia](docs/studio.md) · [Novidades](CHANGELOG.md)
+Wallpapers animados em ASCII para **Windows x64**. Escolha uma das 17 cenas ou transforme uma imagem, um GIF ou um vídeo em wallpaper. A reprodução funciona offline.
 
-![Biblioteca e prévia por monitor](docs/Biblioteca.png)
+[**Baixar para Windows**](https://github.com/lucaseodr/GL1F0/releases/latest) · [Novidades](CHANGELOG.md#português) · [Guia de uso](docs/studio.md)
 
-[Code signing policy](SECURITY.md#code-signing-policy) · [Privacidade](SECURITY.md#privacy-policy)
+![Biblioteca com a prévia de Órbita na tela 1](docs/Biblioteca.png)
 
 ## Primeiros passos
 
-O app segue o idioma do Windows e usa inglês quando o idioma não é compatível. Em **Preferências → Idioma**, escolha Automático, PT-BR, EN ou ES. A mudança é imediata. O idioma do instalador é independente.
+| Download | Como usar |
+| --- | --- |
+| Instalador (`…-setup-x64.exe`) | Escolha pastas separadas para o aplicativo e seus dados. Abra o GL1F0 Studio pelo menu Iniciar. |
+| ZIP portátil (`…-windows-x64.zip`) | Extraia o ZIP inteiro em uma pasta com permissão de escrita. Mantenha os arquivos juntos e abra `GL1F0-Studio.exe`. |
 
-Six Seven e Ronin são cenas ASCII originais de Lucas Reis, incorporadas ao executável. A invocação usa nove quadros. No Ronin, só as folhas se movem.
+**Idioma** — Em **Preferências → Idioma**, alterne entre português do Brasil, inglês e espanhol sem reiniciar o app. O modo **Automático** segue o idioma de exibição do Windows e usa inglês se o idioma do sistema não estiver disponível.
 
-1. Baixe o instalador `setup-x64.exe`. Escolha onde instalar o programa e onde guardar seus dados. Para usar sem instalar, extraia o ZIP portátil inteiro em uma pasta gravável e abra `GL1F0-Studio.exe`.
-2. Na **Biblioteca**, selecione o monitor, escolha uma cena e clique em **Aplicar na tela**. Use **Panorama** para unir as telas ou **Playlists** para alternar as cenas por horário.
-3. Em **Personalizar**, ajuste caracteres, cores, velocidade, FPS e interação por monitor. O áudio é opcional.
-4. Importe uma imagem, GIF ou vídeo e experimente combinar camadas no **Studio**. Para conectar uma IA, configure o [servidor MCP](docs/studio.md) local.
+## Aplicar um wallpaper
 
-Feche o GL1F0 pela bandeja e encerre o cliente MCP antes de atualizar. Mantenha a pasta de dados anterior para continuar usando seus projetos. Selecionar uma nova pasta mantém os arquivos na antiga. A desinstalação preserva seus dados.
+1. Na **Biblioteca**, selecione a tela no topo e clique em uma cena para ver a prévia. Use **Importar mídia** para adicionar seus arquivos.
+2. Clique em **Personalizar** para ajustar cores, caracteres, velocidade da animação e limite de FPS.
+3. Clique no botão com o número da tela escolhida, por exemplo **Aplicar na tela 1**.
 
-## Compilar
+Use **Playlists** para programar trocas de wallpaper em cada monitor. No **Studio**, combine texto, mídia e efeitos para criar suas próprias cenas.
 
-Use Rust estável para `x86_64-pc-windows-msvc`, ferramentas de C++ do Visual Studio e Windows SDK.
+Com um wallpaper ativo, o GL1F0 continua na bandeja do sistema quando você fecha a janela. Clique com o botão direito no ícone para reabrir o app ou escolha **Encerrar GL1F0**.
 
-```powershell
-cargo build --release --locked --workspace --all-features
-.\target\release\glifo.exe
-```
+## Usar vários monitores
 
-[Contribuição](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Conversor](docs/criador.md)
+| Objetivo | Como fazer |
+| --- | --- |
+| Um wallpaper diferente por monitor | Escolha uma cena em cada tela e pressione **Ctrl+Enter** para aplicar todas de uma vez. |
+| O mesmo wallpaper em todos os monitores | Selecione uma cena e clique em **Aplicar em todas**. |
+| Uma imagem contínua entre os monitores | Selecione **Panorama**, escolha a cena e clique em **Aplicar panorama**. |
 
-Autor original Lucas Reis - lucaseodr · [GPL-3.0-only](LICENSE) · [Créditos](COPYRIGHT)
+Em mídias importadas, **Ajustar** mantém a imagem inteira visível. **Preencher** recorta as bordas para cobrir a tela sem distorcer a imagem.
+
+## Atualizar o GL1F0
+
+Encerre o GL1F0 pela bandeja e feche os clientes MCP conectados. Execute o novo instalador e mantenha a pasta de dados atual. Se usa a versão portátil, extraia o novo ZIP em outra pasta e copie as pastas `Wallpapers` e `Presets` da versão anterior.
+
+[Privacidade](SECURITY.md#privacy-policy) · [Política de assinatura digital](SECURITY.md#code-signing-policy) · [Contribuir](CONTRIBUTING.md) · [GPL-3.0-only](LICENSE) · [Créditos](COPYRIGHT)
