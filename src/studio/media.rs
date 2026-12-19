@@ -21,7 +21,7 @@ pub struct Asset {
 }
 
 pub(super) fn folder() -> io::Result<PathBuf> {
-    Ok(std::env::current_exe()?.with_file_name("Wallpapers"))
+    glifo::storage::wallpapers()
 }
 
 // Names are persistent keys. Library order can change without redirecting saved profiles.

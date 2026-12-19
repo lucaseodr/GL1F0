@@ -241,7 +241,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value, schema: &Value) -> Result
         "apply_wallpaper" => {
             use windows_sys::Win32::UI::WindowsAndMessaging::*;
             let monitor = args["monitor"].as_u64().unwrap() as usize;
-            if s.folder() != std::env::current_exe()?.with_file_name("Wallpapers")
+            if s.folder() != glifo::storage::wallpapers()?
                 || p.layers.is_empty()
                 || !glifo::desktop::monitors()
                     .iter()

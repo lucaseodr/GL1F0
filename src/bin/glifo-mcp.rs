@@ -79,7 +79,7 @@ fn rpc(request: Value, session: &mut Session) -> Option<Value> {
 fn main() -> io::Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     let root = match &args[..] {
-        [] => env::current_exe()?.with_file_name("Wallpapers"),
+        [] => glifo::storage::wallpapers()?,
         [flag, path] if flag == "--workspace" => std::path::absolute(PathBuf::from(path))?,
         _ => return Err(io::Error::other("glifo-mcp [--workspace pasta]")),
     };

@@ -47,15 +47,13 @@ impl Default for Daily {
 
 impl Daily {
     pub(super) fn path() -> io::Result<PathBuf> {
-        let dir = std::env::var_os("LOCALAPPDATA")
-            .ok_or_else(|| io::Error::other("LOCALAPPDATA indisponível"))?;
-        Ok(PathBuf::from(dir)
-            .join("Glifo")
-            .join(if cfg!(feature = "lab") {
+        Ok(
+            glifo::storage::preferences()?.join(if cfg!(feature = "lab") {
                 "studio-daily.json"
             } else {
                 "daily.json"
-            }))
+            }),
+        )
     }
     pub fn load() -> Self {
         let mut data: Self = Self::path()

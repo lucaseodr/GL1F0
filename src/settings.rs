@@ -89,11 +89,7 @@ impl Settings {
         }
     }
     fn path() -> Option<PathBuf> {
-        Some(
-            PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
-                .join("Glifo")
-                .join("v1.txt"),
-        )
+        Some(crate::storage::preferences().ok()?.join("v1.txt"))
     }
     fn parse(text: &str) -> Option<Self> {
         let (classic, appearance) = text.split_once('\t').unwrap_or((text, "{}"));

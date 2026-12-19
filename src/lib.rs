@@ -13,6 +13,7 @@ pub mod playlist;
 pub mod project;
 pub mod scenes;
 pub mod settings;
+pub mod storage;
 pub mod visual;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

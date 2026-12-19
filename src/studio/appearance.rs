@@ -196,7 +196,7 @@ impl Controls {
                 cfg.speed = base.speed
             }
             Save | Open => {
-                let dir = std::env::current_exe()?.with_file_name("Presets");
+                let dir = glifo::storage::presets()?;
                 fs::create_dir_all(&dir)?;
                 let filter: Vec<_> = "Preset visual (*.json)\0*.json\0\0"
                     .encode_utf16()
