@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "pitch": 6,
+  "speed": 1,
+  "visual": {
+    "palette": [
+      "#32115F",
+      "#A568FF",
+      "#7FF9FF"
+    ],
+    "background": "#09091C",
+    "brightness": 115,
+    "glow": 62,
+    "zoom": 105,
+    "rotation": -12
+  }
+}

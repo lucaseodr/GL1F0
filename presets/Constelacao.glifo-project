@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "duration_ms": 6000,
+  "layers": [
+    {
+      "kind": "stars",
+      "color": 9944318
+    },
+    {
+      "kind": "particles",
+      "color": 16750677,
+      "pose": {
+        "opacity": 78
+      }
+    },
+    {
+      "kind": "text",
+      "source": "GL1F0",
+      "color": 11946790,
+      "pose": {
+        "x": 2,
+        "y": 1,
+        "scale": 280
+      },
+      "effect": "float"
+    },
+    {
+      "kind": "text",
+      "source": "GL1F0",
+      "color": 16759685,
+      "pose": {
+        "scale": 280
+      },
+      "effect": "float",
+      "keys": [
+        {
+          "ms": 3000,
+          "pose": {
+            "x": -1,
+            "y": -1,
+            "scale": 280
+          }
+        }
+      ]
+    }
+  ]
+}

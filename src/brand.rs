@@ -1,0 +1,4 @@
+// Pixel sun shared by the Studio, the taskbar and the Windows executable.
+pub const LOGO: [u16; 9] = [
+    0x010, 0x092, 0x054, 0x038, 0x1ff, 0x038, 0x054, 0x092, 0x010,
+];

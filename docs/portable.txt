@@ -1,0 +1,36 @@
+GL1F0 Studio @VERSION@   /   Windows x64
+Copyright (C) 2026 Lucas Reis - lucaseodr
+
+Primeiro uso
+1. Extraia o ZIP inteiro para uma pasta em que você possa salvar arquivos.
+2. Abra GL1F0-Studio.exe e escolha um monitor na barra superior.
+3. Selecione uma capa. Confira a prévia e clique em Aplicar na tela.
+4. Para usar cenas diferentes, prepare cada tela e pressione Ctrl+Enter.
+   Aplicar em todas repete a mesma cena em todos os monitores.
+5. Ao fechar o painel com um wallpaper ativo, o Studio fica na bandeja.
+   Use o botão direito no ícone para encerrar.
+
+Mídia em várias telas
+Use Meus arquivos no Panorama para escolher uma mídia já importada.
+Em Reprodução, selecione Preencher para cobrir as duas telas com recorte,
+Ajustar para ver a imagem inteira ou Esticar para ocupar tudo sem recorte.
+
+Se já usa uma versão anterior
+Antes de mudar a pasta, desative Iniciar com o Windows e encerre o Studio
+pela bandeja. Guarde a pasta antiga como backup. Extraia a nova versão em
+outra pasta. Copie seus arquivos de Wallpapers mantendo os nomes. O arquivo
+Studio.glifo-project é o projeto em edição. Guarde uma cópia antes de
+substituí-lo. O exemplo original também está em Constelacao.glifo-project.
+Se desejar, reative a inicialização na nova versão. As preferências e
+playlists continuam em %LOCALAPPDATA%\Glifo.
+
+Conteúdo
+Guia/studio.md explica a personalização, o panorama, as playlists e o MCP.
+Presets contém estilos visuais. Wallpapers contém o projeto de exemplo.
+Mantenha glifo-create.exe e glifo-mcp.exe ao lado do Studio para converter
+mídias e conectar clientes MCP. Ambos funcionam sob demanda.
+
+Licença
+GPL-3.0-only. Distribuído sem garantia. Consulte LICENSE e COPYRIGHT.
+As licenças das dependências estão em Licenses. O pacote de código-fonte
+correspondente é GL1F0-@VERSION@-source.zip.

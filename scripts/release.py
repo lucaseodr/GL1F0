@@ -1,0 +1,121 @@
+"""Build and verify a Windows portable release. Python 3.11+, Git and the Windows SDK."""
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from hashlib import sha256
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = "x86_64-pc-windows-msvc"
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text("utf-8"))["package"]["version"]
+NAME = f"GL1F0-{VERSION}"
+CARGO_FLAGS = ["--release", "--workspace", "--all-features", "--locked"]
+
+
+def check(value, reason):
+    if not value:
+        raise RuntimeError(reason)
+
+
+def archive(path, prefix, entries):
+    with ZipFile(path, "x") as z:
+        for name, data in sorted(entries.items()):
+            check(not name.startswith("/") and "\\" not in name and ".." not in name.split("/"), name)
+            info = ZipInfo(f"{prefix}/{name}", (2026, 1, 1, 0, 0, 0))
+            z.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    with ZipFile(path) as z:
+        check(len(z.namelist()) == len(entries) and z.testzip() is None, "Invalid ZIP")
+        for name, data in entries.items():
+            check(z.read(f"{prefix}/{name}") == data, name)
+
+
+def dependencies(metadata, source, portable):
+    """Bundle the exact resolved crate archives for this target plus their notices."""
+    index = []
+    lock = tomllib.loads((ROOT / "Cargo.lock").read_text("utf-8"))
+    checksums = {(p["name"], p["version"]): p["checksum"] for p in lock["package"] if "checksum" in p}
+    for package in metadata["packages"]:
+        if package["source"] is None:
+            continue
+        folder = Path(package["manifest_path"]).parent
+        crate = folder.parent.parent.parent / "cache" / folder.parent.name / (folder.name + ".crate")
+        data = crate.read_bytes()
+        expected = checksums[package["name"], package["version"]]
+        check(sha256(data).hexdigest() == expected, f"Checksum mismatch for {crate}")
+        source["crates/" + crate.name] = data
+        notices = [p for p in folder.iterdir() if p.is_file() and
+                   p.name.upper().startswith(("LICENSE", "COPYING", "NOTICE", "COPYRIGHT"))]
+        check(notices, f"License missing for {package['name']}")
+        for p in notices:
+            portable[f"Licenses/{folder.name}/{p.name}"] = p.read_bytes()
+        index.append(f"{folder.name}    {package['license']}")
+    portable["Licenses/INDEX.txt"] = ("\n".join(sorted(index)) + "\n").encode()
+
+
+def build(dist, offline):
+    os.chdir(ROOT)
+    check(sys.platform == "win32", "Build on Windows x64")
+    if (ROOT / ".tools/cargo/bin/cargo.exe").is_file():
+        os.environ["CARGO_HOME"] = str(ROOT / ".tools/cargo")
+        os.environ["RUSTUP_HOME"] = str(ROOT / ".tools/rustup")
+        os.environ["PATH"] = str(ROOT / ".tools/cargo/bin") + os.pathsep + os.environ["PATH"]
+    check(f"host: {TARGET}" in subprocess.check_output(["rustc", "-vV"], text=True), TARGET)
+    check(os.environ.get("CARGO_BUILD_TARGET", TARGET) == TARGET, "Unexpected Cargo target")
+    if offline:
+        os.environ["CARGO_NET_OFFLINE"] = "true"
+    os.environ["CARGO_TARGET_DIR"] = str(ROOT / "target")
+    os.environ.pop("GLIFO_PANEL_FIXTURE", None)
+    dist.mkdir(exist_ok=True, parents=True)
+    names = [NAME, f"{NAME}-windows-x64.zip", f"{NAME}-source.zip", f"{NAME}-SHA256SUMS.txt"]
+    for n in names:
+        check(not (dist / n).exists(), f"Output already exists: {dist / n}")
+    subprocess.run(["cargo", "test", *CARGO_FLAGS], check=True)
+    subprocess.run(["cargo", "build", *CARGO_FLAGS], check=True)
+    for script in ["tests/mcp.py", "creator/tests/bridge.py"]:
+        subprocess.run([sys.executable, script], check=True)
+    meta = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--all-features",
+                                              "--format-version", "1", "--filter-platform", TARGET]))
+    tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+    source = {n: Path(n).read_bytes() for n in tracked if n and not n.startswith(("dist/", "target/"))}
+    portable = {n: source[n] for n in ("LICENSE", "COPYRIGHT")}
+    for exe in ["glifo", "glifo-create", "glifo-mcp"]:
+        filename = "GL1F0-Studio.exe" if exe == "glifo" else exe + ".exe"
+        portable[filename] = (ROOT / "target/release" / (exe + ".exe")).read_bytes()
+    for file in ["Biblioteca", "Studio", "Preferencias", "Playlists", "Panorama", "Visual",
+                 "Interacao", "Colecao"]:
+        portable[f"Guia/{file}.png"] = source[f"docs/{file}.png"]
+    portable["Guia/studio.md"] = source["docs/studio.md"]
+    portable["LEIA-ME.txt"] = source["docs/portable.txt"].replace(b"@VERSION@", VERSION.encode())
+    for n in tracked:
+        if n.startswith("presets/") and n.endswith(".json"):
+            portable["Presets/" + Path(n).name] = source[n]
+    demo = source["presets/Constelacao.glifo-project"]
+    for n in ("Studio", "Constelacao"):
+        portable[f"Wallpapers/{n}.glifo-project"] = demo
+    dependencies(meta, source, portable)
+    with tempfile.TemporaryDirectory(dir=dist) as tmp:
+        stage = Path(tmp)
+        archive(stage / names[1], "GL1F0-Studio", portable)
+        archive(stage / names[2], NAME + "-source", source)
+        checksums = "".join(f"{sha256((stage / n).read_bytes()).hexdigest()}  {n}\n" for n in names[1:3])
+        (stage / names[3]).write_text(checksums, encoding="utf-8", newline="\n")
+        for n, data in portable.items():
+            file = stage / NAME / n
+            file.parent.mkdir(exist_ok=True, parents=True)
+            file.write_bytes(data)
+        for n in names:
+            (stage / n).rename(dist / n)
+    print(checksums, end="")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args()
+    build(args.out.resolve(), args.offline)

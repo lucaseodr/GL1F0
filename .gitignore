@@ -1,0 +1,13 @@
+/.tools/
+/target/
+/dist/
+*.ppm
+/.local/
+/Wallpapers/
+/Scenes/
+*.glifo
+.env
+.env.*
+*.pfx
+*.p12
+__pycache__/

@@ -1,0 +1,19 @@
+[package]
+name = "glifo-create"
+edition = "2024"
+version = "1.0.1"
+publish = false
+authors = ["Lucas Reis - lucaseodr"]
+license = "GPL-3.0-only"
+
+[dependencies]
+glifo = {path = ".."}
+image = {version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"]}
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"
+gif = "0.14"
+base64 = "0.22"
+ureq = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows = {version = "0.62.2", features = ["Win32_Media_MediaFoundation","Win32_System_Com"]}

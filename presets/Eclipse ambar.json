@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "pitch": 6,
+  "speed": 1,
+  "visual": {
+    "palette": [
+      "#4B1712",
+      "#FF7329",
+      "#FFEFAC"
+    ],
+    "background": "#140604",
+    "glyphs": ".:+*#@",
+    "brightness": 110,
+    "glow": 70,
+    "zoom": 120,
+    "x": 5
+  }
+}
