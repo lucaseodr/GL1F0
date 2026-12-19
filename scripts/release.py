@@ -89,7 +89,27 @@ def artwork(stage, output):
     return art
 
 
-def build(dist, offline, installer=True, test_installer=False):
+def verify_windows(folder, *, installer=False, signed=False):
+    flags = (["-Installer"] if installer else []) + (["-Signed"] if signed else [])
+    subprocess.run(["powershell.exe", "-NoProfile", "-File", ROOT / "scripts/check-windows.ps1",
+                    "-Folder", folder, "-Version", VERSION, *flags], check=True)
+
+
+def finalize_setup(dist, signed):
+    verify_windows(signed, installer=True, signed=True)
+    filename = f"{NAME}-setup-x64.exe"
+    manifest = dist / f"{NAME}-SHA256SUMS.txt"
+    entries = manifest.read_text("utf-8").splitlines()
+    files = [f"{NAME}-windows-x64.zip", f"{NAME}-source.zip", filename]
+    for entry, name in zip(entries, files, strict=True):
+        check(entry == f"{sha256((dist / name).read_bytes()).hexdigest()}  {name}",
+              f"Release file changed before setup signing: {name}")
+    shutil.copyfile(signed / filename, dist / filename)
+    entries[-1] = f"{sha256((dist / filename).read_bytes()).hexdigest()}  {filename}"
+    manifest.write_text("\n".join(entries) + "\n", encoding="utf-8", newline="\n")
+
+
+def build(dist, offline, installer=True, test_installer=False, signed=None):
     os.chdir(ROOT)
     check(sys.platform == "win32", "Build on Windows x64")
     if (ROOT / ".tools/cargo/bin/cargo.exe").is_file():
@@ -108,6 +128,9 @@ def build(dist, offline, installer=True, test_installer=False):
              "-Clink-arg=/PDBALTPATH:%_PDB%"]
     os.environ["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
     os.environ.pop("GLIFO_PANEL_FIXTURE", None)
+    os.environ.pop("GLIFO_TEST_LANGUAGE", None)
+    if signed:
+        verify_windows(signed, signed=True)
     dist.mkdir(exist_ok=True, parents=True)
     names = [NAME, f"{NAME}-windows-x64.zip", f"{NAME}-source.zip", f"{NAME}-SHA256SUMS.txt"]
     if installer:
@@ -130,7 +153,8 @@ def build(dist, offline, installer=True, test_installer=False):
     portable = {n: source[n] for n in ("LICENSE", "COPYRIGHT")}
     for exe in ["glifo", "glifo-create", "glifo-mcp"]:
         filename = "GL1F0-Studio.exe" if exe == "glifo" else exe + ".exe"
-        portable[filename] = (ROOT / "target/release" / (exe + ".exe")).read_bytes()
+        binary = signed / filename if signed else ROOT / "target/release" / (exe + ".exe")
+        portable[filename] = binary.read_bytes()
     for file in ["Biblioteca", "Studio", "Preferencias", "Playlists", "Panorama", "Visual",
                  "Interacao", "Colecao"]:
         portable[f"Guia/{file}.png"] = source[f"docs/{file}.png"]
@@ -151,9 +175,11 @@ def build(dist, offline, installer=True, test_installer=False):
             file = stage / NAME / n
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_bytes(data)
+        verify_windows(stage / NAME, signed=bool(signed))
         if installer:
             art = artwork(stage, build_log)
             setup(stage / NAME, stage, art)
+            verify_windows(stage, installer=True)
             if test_installer:
                 from test_installer import verify
                 verify(stage / NAME, art)
@@ -172,5 +198,12 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--portable-only", action="store_true")
     group.add_argument("--test-installer", action="store_true")
+    signing = parser.add_mutually_exclusive_group()
+    signing.add_argument("--signed-binaries", type=Path)
+    signing.add_argument("--finalize-signed-setup", type=Path)
     args = parser.parse_args()
-    build(args.out.resolve(), args.offline, not args.portable_only, args.test_installer)
+    if args.finalize_signed_setup:
+        finalize_setup(args.out.resolve(), args.finalize_signed_setup.resolve())
+    else:
+        build(args.out.resolve(), args.offline, not args.portable_only, args.test_installer,
+              args.signed_binaries.resolve() if args.signed_binaries else None)
