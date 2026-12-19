@@ -118,6 +118,25 @@ impl Scene {
         .as_ref()
     }
 
+    pub fn display_name(self) -> &'static str {
+        use crate::i18n::t;
+        match self {
+            Self::Orbit => t::scene_orbit(),
+            Self::Iris => t::scene_iris(),
+            Self::Prism => t::scene_prism(),
+            Self::Terra => t::scene_terra(),
+            Self::Singularity => t::scene_singularity(),
+            Self::Nebula => t::scene_nebula(),
+            Self::Ocean => t::scene_ocean(),
+            Self::Void => t::scene_void(),
+            Self::Equalizer => t::scene_equalizer(),
+            Self::Dna => t::scene_dna(),
+            Self::Tokyo => t::scene_tokyo(),
+            _ => self.name(),
+        }
+    }
+
+    /// Stable name for playlist storage and optional local clip paths.
     pub fn name(self) -> &'static str {
         match self {
             Self::Singularity => "Singularity",

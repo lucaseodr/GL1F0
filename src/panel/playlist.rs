@@ -185,7 +185,7 @@ impl Panel {
             }
             c.label(
                 Area(left, y, 1013 - left, 42),
-                &t.name,
+                SCENES.get(t.scene).map_or(&t.name, |s| s.display_name()),
                 15,
                 color,
                 DT_LEFT,

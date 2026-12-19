@@ -102,6 +102,7 @@ impl Panel {
             DT_LEFT,
             true,
         );
+        let groups = groups();
         for (i, (x, w)) in [
             (28, 55),
             (87, 74),
@@ -122,7 +123,7 @@ impl Panel {
             }
             c.label(
                 r,
-                groups()[i],
+                groups[i],
                 14,
                 if on { ACCENT } else { MUTED },
                 DT_CENTER,
@@ -216,7 +217,7 @@ impl Panel {
             );
             c.label(
                 Area(x + 14, y + 129, 123, 40),
-                &e.name,
+                e.display_name(),
                 16,
                 if on { ACCENT } else { TEXT },
                 DT_LEFT,
@@ -227,7 +228,7 @@ impl Panel {
                 if e.group == FILES {
                     ".glifo"
                 } else {
-                    groups()[e.group]
+                    groups[e.group]
                 },
                 13,
                 MUTED,
@@ -270,7 +271,7 @@ impl Panel {
         c.label(Area(844, 295, 185, 27), status, 13, ink, DT_LEFT, true);
         c.label(
             Area(827, 323, 198, 39),
-            screen.name(),
+            screen.display_name(),
             27,
             TEXT,
             DT_LEFT,

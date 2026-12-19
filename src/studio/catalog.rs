@@ -37,6 +37,11 @@ pub struct Entry {
     path: Option<PathBuf>,
 }
 impl Entry {
+    pub fn display_name(&self) -> &str {
+        SCENES
+            .get(self.id)
+            .map_or(&self.name, |scene| scene.display_name())
+    }
     pub fn poster(&self) -> Frame {
         let Some(path) = &self.path else {
             return SCENES[self.id].poster(288, 162);
@@ -152,7 +157,7 @@ impl Catalog {
         }
         self.filter()
     }
-    fn filter(&mut self) {
+    pub(super) fn filter(&mut self) {
         self.results.clear();
         let q = key(self.query.trim());
         self.results.extend(
@@ -161,7 +166,10 @@ impl Catalog {
                 .enumerate()
                 .filter(|(_, e)| {
                     (self.group == 0 || e.group == self.group)
-                        && (q.is_empty() || key(&e.name).contains(&q) || (e.id == 15 && q == "67"))
+                        && (q.is_empty()
+                            || key(&e.name).contains(&q)
+                            || (e.group != FILES && key(e.display_name()).contains(&q))
+                            || (e.id == 15 && q == "67"))
                 })
                 .map(|(i, _)| i),
         );
@@ -286,6 +294,17 @@ mod tests {
             c.change(Browse::Type(ch));
         }
         assert_eq!(c.visible().next().unwrap().name, "Six Seven");
+        c.change(Browse::Clear);
+        for (name, id) in [
+            ("singularity", 5),
+            ("singularidade", 5),
+            ("toquio", 10),
+            ("tokyo", 10),
+        ] {
+            c.query = name.to_owned();
+            c.filter();
+            assert_eq!(c.visible().next().unwrap().id, id);
+        }
         c.change(Browse::Clear);
         let mut ids = Vec::new();
         for g in 1..FILES {

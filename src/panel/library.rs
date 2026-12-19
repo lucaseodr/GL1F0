@@ -243,7 +243,14 @@ impl Panel {
                 19,
                 DARK,
             );
-            c.label(Area(101, 676, 620, 28), s.name(), 24, TEXT, DT_LEFT, true);
+            c.label(
+                Area(101, 676, 620, 28),
+                s.display_name(),
+                24,
+                TEXT,
+                DT_LEFT,
+                true,
+            );
             let title = if d.wide {
                 "Panorama".to_owned()
             } else {
@@ -283,7 +290,14 @@ impl Panel {
             17,
             DARK,
         );
-        c.label(Area(100, 529, 290, 28), s.name(), 21, TEXT, DT_LEFT, true);
+        c.label(
+            Area(100, 529, 290, 28),
+            s.display_name(),
+            21,
+            TEXT,
+            DT_LEFT,
+            true,
+        );
         if d.playlists {
             self.playlist_caption(c, d);
             return;
@@ -503,7 +517,7 @@ impl Panel {
             let name = if files {
                 cat.files()[file_start + i].name.as_str()
             } else {
-                SCENES[id].name()
+                SCENES[id].display_name()
             };
             let x = 28 + i as i32 * 153;
             let r = Area(x, 648, 140, 86);

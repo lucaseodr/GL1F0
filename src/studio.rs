@@ -300,6 +300,11 @@ impl Screen {
         }
     }
 
+    pub fn display_name(&self) -> &str {
+        SCENES
+            .get(self.draft.scene)
+            .map_or_else(|| self.name(), |scene| scene.display_name())
+    }
     pub fn name(&self) -> &str {
         if let Some(asset) = &self.asset {
             &asset.name
@@ -733,6 +738,7 @@ impl Studio {
                 window::message(&e.to_string())
             } else if matches!(key, daily::OptionKey::Language(_)) {
                 self.displays.daily.language.apply();
+                self.displays.catalog.filter();
                 self.window.update_language();
             }
             self.window.refresh = true;
