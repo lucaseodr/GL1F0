@@ -352,7 +352,7 @@ impl Screen {
     fn save_draft(&self) -> Result<(), String> {
         self.draft
             .save_for(&self.monitor.key)
-            .map_err(|e| t::save_failed(e))
+            .map_err(t::save_failed)
     }
 
     fn restore(&mut self, prefs: &daily::Daily) {
