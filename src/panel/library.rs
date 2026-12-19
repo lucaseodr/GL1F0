@@ -173,7 +173,7 @@ impl Panel {
             t::apply_display(screen.monitor.number)
         };
         c.label(
-            Area(x + 61, 615, 181, 48),
+            Area(x + 61, 615, 197, 48),
             &title,
             17,
             DARK,

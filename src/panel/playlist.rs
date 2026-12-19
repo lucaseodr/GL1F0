@@ -65,7 +65,7 @@ impl Panel {
         c.label(
             Area(828, 110, 171, 38),
             &t::playlist_display(s.monitor.number),
-            20,
+            18,
             TEXT,
             DT_LEFT,
             true,
@@ -254,7 +254,7 @@ impl Panel {
                 true,
             );
             c.label(
-                Area(840, 518, 258, 25),
+                Area(826, 518, 284, 25),
                 t::time_hint(),
                 14,
                 TEXT,

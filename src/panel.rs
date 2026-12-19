@@ -181,6 +181,23 @@ impl Canvas {
                 face,
             );
             let old = SelectObject(self.dc, font);
+            #[cfg(test)]
+            if let Ok(tag) = std::env::var("GLIFO_TEST_LANGUAGE") {
+                let mut rect = area.rect(self.scale);
+                let width = rect.right - rect.left;
+                DrawTextW(
+                    self.dc,
+                    text.as_ptr(),
+                    text.len() as i32,
+                    &mut rect,
+                    DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX,
+                );
+                assert!(
+                    rect.right - rect.left <= width,
+                    "Clipped {tag} label at scale {}: {s}",
+                    self.scale
+                );
+            }
             SetTextColor(self.dc, rgb(color));
             DrawTextW(
                 self.dc,

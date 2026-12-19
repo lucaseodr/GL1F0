@@ -84,7 +84,7 @@ impl Panel {
         for (x, w, title, a) in [
             (28, 82, t::new_project(), New),
             (118, 82, t::open(), Open),
-            (208, 116, t::save_copy(), Save),
+            (208, 134, t::save_copy(), Save),
             (350, 96, t::undo(), Undo),
             (454, 96, t::redo(), Redo),
         ] {
