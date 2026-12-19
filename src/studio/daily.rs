@@ -1,4 +1,4 @@
-use glifo::i18n::t;
+use glifo::i18n::{Language, t};
 use serde::{Deserialize, Serialize};
 use std::{fs, io, os::windows::ffi::OsStrExt, path::PathBuf, ptr::null_mut};
 use windows_sys::{
@@ -20,6 +20,7 @@ pub enum OptionKey {
     Adaptive,
     Games,
     Hotkeys,
+    Language(Language),
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -27,6 +28,7 @@ pub enum OptionKey {
 pub struct Daily {
     #[serde(skip)]
     pub login: bool,
+    pub language: Language,
     pub restore: bool,
     pub adaptive: bool,
     pub games: bool,
@@ -37,6 +39,7 @@ impl Default for Daily {
     fn default() -> Self {
         Self {
             login: false,
+            language: Language::Auto,
             restore: false,
             adaptive: true,
             games: false,
@@ -86,6 +89,7 @@ impl Daily {
                 self.login = !self.login;
                 return Ok(());
             }
+            OptionKey::Language(lang) => next.language = lang,
             OptionKey::Restore => next.restore = !self.restore,
             OptionKey::Adaptive => next.adaptive = !self.adaptive,
             OptionKey::Games => next.games = !self.games,
@@ -207,9 +211,20 @@ fn opt_in_and_monitor_removal_survive_reload() {
     prefs.remember("a", true);
     prefs.remember("b", true);
     prefs.remember("a", false);
+    prefs.language = Language::Spanish;
     prefs.login = true;
     prefs.restore = true;
     let read: Daily = serde_json::from_slice(&serde_json::to_vec(&prefs).unwrap()).unwrap();
     assert_eq!(read.monitors, ["b"]);
     assert!(read.restore && !read.login);
+    assert_eq!(read.language, Language::Spanish);
+}
+
+#[test]
+fn existing_preferences_keep_data_without_a_known_language() {
+    for json in [r#"{"restore":true}"#, r#"{"restore":true,"language":"de"}"#] {
+        let p: Daily = serde_json::from_str(json).unwrap();
+        assert!(p.restore);
+        assert_eq!(p.language, Language::Auto);
+    }
 }

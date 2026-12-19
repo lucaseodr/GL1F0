@@ -510,6 +510,13 @@ mod tests {
         visual: bool,
         selected: usize,
     ) {
+        // Allow isolated panel test runs to render each localized screenshot.
+        let language = std::env::var("GLIFO_TEST_LANGUAGE")
+            .ok()
+            .map(|tag| serde_json::from_value::<glifo::i18n::Language>(tag.into()).unwrap());
+        if let Some(language) = language {
+            language.apply();
+        }
         for scale in [0.8, 1.0, 1.5] {
             let mut panel = Panel::new(scale);
             let mut displays = crate::studio::tests::two_displays();
@@ -533,6 +540,9 @@ mod tests {
                 }
             }
             displays.preferences = preferences;
+            if let Some(lang) = language {
+                displays.daily.language = lang;
+            }
             displays.expanded = expanded;
             if matches!(selected, 2 | 9 | 12 | 13) {
                 if selected == 12 {
@@ -801,8 +811,14 @@ mod tests {
                         .iter()
                         .filter(|(_, a)| matches!(a, Action::Toggle(_)))
                         .count(),
-                    5
+                    9
                 );
+                for lang in glifo::i18n::Language::ALL {
+                    assert!(
+                        panel.hits.iter().any(|h| h.1
+                            == Action::Toggle(crate::studio::daily::OptionKey::Language(lang)))
+                    );
+                }
                 continue;
             }
             if expanded {

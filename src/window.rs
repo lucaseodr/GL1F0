@@ -247,6 +247,24 @@ impl Window {
         }
     }
 
+    pub fn update_language(&mut self) {
+        self.tray.szTip.fill(0);
+        for (c, v) in self
+            .tray
+            .szTip
+            .iter_mut()
+            .zip(t::tray_title().encode_utf16())
+        {
+            *c = v;
+        }
+        unsafe {
+            SetWindowTextW(self.hwnd, wide(t::window_title()).as_ptr());
+            if self.tray_ready {
+                Shell_NotifyIconW(NIM_MODIFY, &self.tray);
+            }
+        }
+    }
+
     pub fn menu(&self, paused: bool) -> i32 {
         unsafe {
             let menu = CreatePopupMenu();

@@ -76,30 +76,31 @@ impl Panel {
         }
         c.round(Area(772, 103, 354, 265), 14, LINE);
         c.round(Area(773, 104, 352, 263), 13, SURFACE);
-        for j in 0..7 {
-            for i in 0..30 {
-                let at = (i as f32 * 0.3).sin() * 2. + 3.;
-                let r = (at - j as f32).abs();
-                let color = if r < 0.6 {
-                    ACCENT
-                } else if r < 1.6 {
-                    0xac5837
-                } else if r < 2.6 {
-                    0x603529
-                } else {
-                    0x312222
-                };
-                c.fill(
-                    Area(
-                        796 + 10 * i,
-                        126 + j * 9,
-                        if r < 1. { 7 } else { 4 },
-                        if r < 1. { 6 } else { 4 },
-                    ),
-                    color,
-                );
-            }
+        c.label(
+            Area(796, 114, 304, 26),
+            t::language(),
+            15,
+            TEXT,
+            DT_LEFT,
+            true,
+        );
+        let mut x = 796;
+        for (lang, (title, width)) in glifo::i18n::Language::ALL.into_iter().zip([
+            (t::automatic(), 102),
+            ("PT-BR", 74),
+            ("EN", 52),
+            ("ES", 52),
+        ]) {
+            self.button(
+                c,
+                Area(x, 145, width, 35),
+                title,
+                Action::Toggle(Language(lang)),
+                p.language == lang,
+            );
+            x += width + 7;
         }
+        c.fill(Area(797, 192, 302, 1), LINE);
         c.label(
             Area(796, 201, 295, 32),
             "GL1F0 Studio",

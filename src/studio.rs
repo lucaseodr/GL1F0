@@ -731,6 +731,9 @@ impl Studio {
         if let Action::Toggle(key) = action {
             if let Err(e) = self.displays.daily.toggle(key, self.window.hwnd) {
                 window::message(&e.to_string())
+            } else if matches!(key, daily::OptionKey::Language(_)) {
+                self.displays.daily.language.apply();
+                self.window.update_language();
             }
             self.window.refresh = true;
             return;
@@ -1467,7 +1470,7 @@ impl Studio {
     }
 }
 
-pub fn run(window: Window) {
+pub fn run(window: Window, prefs: daily::Daily) {
     let panel = Panel::new(window.scale);
     let Some(displays) = Displays::new(desktop::monitors()) else {
         window::message(t::no_monitor());
@@ -1484,7 +1487,7 @@ pub fn run(window: Window) {
         layout_changed: false,
         displays,
     };
-    studio.displays.daily = daily::Daily::load();
+    studio.displays.daily = prefs;
     if studio.displays.daily.hotkeys
         && let Err(e) = daily::register(studio.window.hwnd)
     {
