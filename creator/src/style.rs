@@ -1,5 +1,6 @@
 use super::{Clip, Result, Source};
 use glifo::clip::GLYPHS;
+use glifo::i18n::t;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, Debug)]
@@ -58,14 +59,14 @@ impl Style {
             || self.palette.len() == 1
             || self.palette.len() > 8
         {
-            return Err("Receita inválida. Confira os limites e caracteres suportados".into());
+            return Err(t::invalid_recipe().into());
         }
         self.palette
             .iter()
             .map(|hex| {
                 let s = hex.trim_start_matches('#');
                 if s.len() != 6 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
-                    return Err("Use cores #RRGGBB".into());
+                    return Err(t::colors().into());
                 }
                 let [_, r, g, b] = u32::from_str_radix(s, 16)?.to_be_bytes();
                 Ok([r, g, b])
@@ -73,20 +74,16 @@ impl Style {
             .collect()
     }
     fn artwork(&self, palette: &[[u8; 3]]) -> Result<Clip> {
-        let h = self
-            .art
-            .first()
-            .ok_or("Forneça uma mídia ou uma receita com art")?
-            .len();
-        let w = self.art[0].first().ok_or("Arte vazia")?.len();
+        let h = self.art.first().ok_or(t::need_art())?.len();
+        let w = self.art[0].first().ok_or(t::empty_art())?.len();
         if !(1..=96).contains(&w) || !(1..=54).contains(&h) || !(20..=5000).contains(&self.delay_ms)
         {
-            return Err("Arte ou intervalo fora dos limites".into());
+            return Err(t::art_limits().into());
         }
         let mut clip = Clip::new(w, h)?;
         for rows in &self.art {
             if rows.len() != h || rows.iter().any(|line| line.len() != w) {
-                return Err("Todas as linhas e quadros devem ter o mesmo tamanho".into());
+                return Err(t::equal_frames().into());
             }
             let cells = rows
                 .iter()
@@ -111,9 +108,9 @@ impl Style {
             return self.artwork(&palette);
         }
         if !self.art.is_empty() {
-            return Err("Use art somente sem mídia de entrada".into());
+            return Err(t::art_only().into());
         }
-        let first = &source.frames.first().ok_or("Nenhum quadro decodificado")?.0;
+        let first = &source.frames.first().ok_or(t::no_frames())?.0;
         let (w, h) = (first.width() as usize, first.height() as usize);
         let (cw, ch) = if self.stars { (320, 120) } else { (w, h) };
         let mut clip = Clip::new(cw, ch)?;
@@ -122,7 +119,7 @@ impl Style {
         for (img, delay) in &source.frames {
             let mask = self.dark_subject.map(|cut| subject(img, cut));
             if first.dimensions() != img.dimensions() {
-                return Err("O vídeo mudou de proporção durante a reprodução".into());
+                return Err(t::aspect().into());
             }
             for (i, cell) in words.iter_mut().enumerate() {
                 let (x, y) = (i % cw, i / cw);

@@ -1,6 +1,7 @@
 //! The model returns bounded data only. Never evaluate code or follow paths from its response.
 use super::{Result, Source, Style};
 use base64::{Engine, engine::general_purpose::STANDARD};
+use glifo::i18n::t;
 use serde_json::{Value, json};
 use std::{env, io::Cursor, time::Duration};
 
@@ -18,7 +19,7 @@ pub fn parse(text: &str) -> Result<Style> {
 
 fn sheet(source: &Source) -> Result<String> {
     if source.frames.is_empty() {
-        return Err("Mídia vazia".into());
+        return Err(t::empty_media().into());
     }
     let n = source.frames.len().min(3);
     let mut sheet = image::RgbaImage::new(320 * n as u32, 180);
@@ -47,22 +48,21 @@ fn sheet(source: &Source) -> Result<String> {
 
 fn endpoint(url: &str) -> Result<()> {
     let uri: ureq::http::Uri = url.parse()?;
-    let host = uri.host().ok_or("Endpoint sem host")?;
+    let host = uri.host().ok_or(t::host())?;
     let local = matches!(host, "localhost" | "127.0.0.1" | "[::1]");
     if uri.authority().is_some_and(|a| a.as_str().contains('@'))
         || uri.query().is_some()
         || !(uri.scheme_str() == Some("https") || (local && uri.scheme_str() == Some("http")))
     {
-        return Err("Use HTTPS ou HTTP local, sem credenciais na URL".into());
+        return Err(t::https().into());
     }
     Ok(())
 }
 
 pub fn request(source: &Source, prompt: &str, vision: bool) -> Result<Style> {
-    let url = env::var("GLIFO_AI_URL")
-        .map_err(|_| "Defina GLIFO_AI_URL com o endpoint completo de chat/completions")?;
+    let url = env::var("GLIFO_AI_URL").map_err(|_| t::endpoint())?;
     endpoint(&url)?;
-    let model = env::var("GLIFO_AI_MODEL").map_err(|_| "Defina GLIFO_AI_MODEL")?;
+    let model = env::var("GLIFO_AI_MODEL").map_err(|_| t::model())?;
     let content = if vision {
         json!([{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":sheet(source)?}}])
     } else {
@@ -92,7 +92,7 @@ pub fn request(source: &Source, prompt: &str, vision: bool) -> Result<Style> {
     let value: Value = serde_json::from_str(&raw)?;
     let text = value["choices"][0]["message"]["content"]
         .as_str()
-        .ok_or("Resposta sem choices[0].message.content")?;
+        .ok_or(t::no_content())?;
     parse(text)
 }
 

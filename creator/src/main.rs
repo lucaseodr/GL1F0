@@ -1,4 +1,5 @@
 //! Decode once, outside the wallpaper process.
+use glifo::i18n::t;
 mod ai;
 mod preview;
 mod style;
@@ -21,11 +22,11 @@ struct Source {
 impl Source {
     fn add(&mut self, img: RgbaImage, ms: u32) -> Result<()> {
         if self.frames.len() >= MAX_FRAMES {
-            return Err("Use um trecho com até 600 quadros".into());
+            return Err(t::too_many_frames().into());
         }
         let (w, h) = img.dimensions();
         if w == 0 || h == 0 {
-            return Err("Imagem vazia".into());
+            return Err(t::empty_image().into());
         }
         // At 6×9 a character is taller than it is wide. Fit without stretching.
         let ratio = 1.5 * w as f64 / h as f64;
@@ -55,7 +56,7 @@ impl Source {
         // MFCreateSourceReaderFromURL expects a DOS path, not a verbatim UNC prefix.
         let full = std::path::absolute(path)?;
         if !full.is_file() {
-            return Err("Selecione um arquivo local".into());
+            return Err(t::local_file().into());
         }
         #[cfg(windows)]
         if matches!(
@@ -119,7 +120,7 @@ fn run() -> Result<()> {
         return Ok(());
     }
     if !(2..=4).contains(&args.len()) {
-        return Err("Uso: glifo-create ENTRADA|- SAIDA.glifo [ESTILO.json | --ai PEDIDO | --vision PEDIDO]\n       glifo-create --preview ARQUIVO.glifo SAIDA.gif\n       glifo-create --prompt".into());
+        return Err(format!("{}: glifo-create INPUT|- OUTPUT.glifo [STYLE.json | --ai PROMPT | --vision PROMPT]\n       glifo-create --preview FILE.glifo OUTPUT.gif\n       glifo-create --prompt",t::usage()).into());
     }
     let source = if args[0] == "-" {
         Source::default()
@@ -131,7 +132,7 @@ fn run() -> Result<()> {
         [] => Style::default(),
         [path] => {
             if std::fs::metadata(path)?.len() > 256 * 1024 {
-                return Err("Receita grande demais".into());
+                return Err(t::large_recipe().into());
             }
             ai::parse(&std::fs::read_to_string(path)?)?
         }
@@ -148,7 +149,7 @@ fn run() -> Result<()> {
                 flag == "--vision",
             )?
         }
-        _ => return Err("Opções inválidas".into()),
+        _ => return Err(t::invalid_options().into()),
     };
     let clip = style.bake(&source)?;
     if remote {
@@ -157,15 +158,24 @@ fn run() -> Result<()> {
     }
     clip.save(Path::new(&args[1]))?;
     println!(
-        "{} × {} · {} quadros · {} ms",
+        "{} × {} · {} {} · {} ms",
         clip.size().0,
         clip.size().1,
         clip.count(),
+        t::frames(),
         clip.duration()
     );
     Ok(())
 }
 fn main() {
+    use glifo::i18n::Language;
+    match env::var("GLIFO_LANGUAGE").as_deref() {
+        Ok("pt-BR") => Language::Portuguese,
+        Ok("en") => Language::English,
+        Ok("es") => Language::Spanish,
+        _ => Language::Auto,
+    }
+    .apply();
     if let Err(err) = run() {
         eprintln!("{err}");
         std::process::exit(1);

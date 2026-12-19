@@ -220,7 +220,10 @@ impl Import {
             pending = Pending(dir.join("output.glifo"));
             let out = &pending.0;
             let mut cmd = Command::new(exe);
-            cmd.creation_flags(0x08000000).arg(input).arg(out);
+            cmd.env("GLIFO_LANGUAGE", glifo::i18n::active_tag())
+                .creation_flags(0x08000000)
+                .arg(input)
+                .arg(out);
             if let Some(style) = self.recipe {
                 cmd.arg(style);
             }

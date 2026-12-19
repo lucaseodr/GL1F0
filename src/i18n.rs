@@ -40,6 +40,10 @@ impl Language {
     }
 }
 
+pub fn active_tag() -> &'static str {
+    ["pt-BR", "en", "es"][index()]
+}
+
 fn index() -> usize {
     ACTIVE.load(Ordering::Relaxed) as usize
 }
