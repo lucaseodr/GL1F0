@@ -44,6 +44,7 @@ UsePreviousLanguage=no
 [Languages]
 Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Messages]
 pt.WelcomeLabel1=GL1F0 Studio
@@ -63,7 +64,27 @@ en.SelectDirDesc=Where would you like to install GL1F0 Studio?
 en.SelectDirLabel3=The player, converter and MCP server will be installed here.
 en.SelectDirBrowseLabel=Choose a writable folder. You will select the location for your personal data next.
 
+es.WelcomeLabel1=GL1F0 Studio
+es.WelcomeLabel2=Fondos animados en ASCII para Windows.%n%nElige entre 17 escenas, crea una composición o extiende un panorama por tus pantallas.%n%nPodrás elegir dónde instalar la aplicación y dónde guardar tus archivos.%n%nVersión {#Version}   /   Windows x64
+es.WizardSelectDir=Carpeta de la aplicación
+es.SelectDirDesc=¿Dónde quieres instalar GL1F0 Studio?
+es.SelectDirLabel3=Esta carpeta contendrá el reproductor, el conversor y el servidor MCP.
+es.SelectDirBrowseLabel=Elige una carpeta con permiso de escritura. En el siguiente paso elegirás dónde guardar tus datos.
+es.FinishedHeadingLabel=GL1F0 Studio instalado
+es.FinishedLabel=Abre la Biblioteca, elige una escena y comprueba la vista previa antes de aplicarla.
+
 [CustomMessages]
+es.DataTitle=Carpeta de datos
+es.DataDesc=¿Dónde quieres guardar tus creaciones?
+es.DataText=Aquí se guardarán tus fondos, proyectos, ajustes, listas y preferencias. La carpeta se conservará al desinstalar GL1F0.
+es.DataPath=Ubicación de los datos
+es.DataNote=Puedes usar otro disco. Si cambias la carpeta al actualizar, los archivos anteriores quedarán en su ubicación original.
+es.Import=Copiar proyectos y fondos de una versión portátil
+es.Pick=Elige la carpeta de la versión portátil que contiene Wallpapers.
+es.Invalid=Elige una carpeta con permiso de escritura fuera de la carpeta de la aplicación. Evita la raíz del disco.
+es.Running=Cierra GL1F0 desde la bandeja del sistema y cierra el cliente MCP antes de continuar.
+es.Launch=Abrir GL1F0 Studio
+es.Startup=Iniciar GL1F0 con Windows
 pt.DataTitle=Pasta de dados
 en.DataTitle=Data folder
 pt.DataDesc=Onde você quer guardar suas criações?

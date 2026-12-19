@@ -22,7 +22,7 @@ def verify(folder, art):
         exe = setup(folder, base, art, isolated=True)
         flags = ["/VERYSILENT", "/SP-", "/SUPPRESSMSGBOXES", "/NORESTART"]
         args = [exe, *flags, f"/DIR={app}", f"/DATADIR={data}", f"/TESTPORTABLE={portable}"]
-        subprocess.run(args, check=True, timeout=90)
+        subprocess.run([*args, "/LANG:es"], check=True, timeout=90)
         check((app / "GL1F0.installed").read_text("utf-8-sig").strip() == str(data), "Data marker")
         check(not (app / "Wallpapers").exists(), "Projects in application folder")
         check(not (app / "Presets").exists(), "Presets in application folder")
@@ -38,8 +38,9 @@ def verify(folder, art):
         text = json.loads(result.stdout)["result"]["content"][0]["text"]
         check(json.loads(text)["project"]["duration_ms"] == 2000, "MCP opened a different project")
         project.write_bytes(b"edited locally")
-        subprocess.run(args, check=True, timeout=90)
-        check(project.read_bytes() == b"edited locally", "Update lost edits")
+        for language in ("en", "pt"):
+            subprocess.run([*args, f"/LANG:{language}"], check=True, timeout=90)
+            check(project.read_bytes() == b"edited locally", "Update lost edits")
         subprocess.run([app / "unins000.exe", *flags], timeout=90, check=True)
         for _ in range(60):
             if not (app / "unins000.exe").exists():
