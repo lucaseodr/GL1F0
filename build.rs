@@ -1,7 +1,10 @@
+#[path = "resources/locales.rs"]
+mod locales;
 #[cfg(windows)]
 #[path = "resources/windows.rs"]
 mod resources;
 fn main() {
+    locales::generate();
     #[cfg(windows)]
     shaders();
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {

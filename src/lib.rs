@@ -4,6 +4,7 @@ pub mod clip;
 #[cfg(windows)]
 pub mod desktop;
 mod font;
+pub mod i18n;
 pub mod interaction;
 #[cfg(windows)]
 pub mod meters;

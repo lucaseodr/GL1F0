@@ -1,0 +1,2 @@
+language = Idioma
+automatic = Automático
