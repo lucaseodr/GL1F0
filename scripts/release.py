@@ -89,7 +89,7 @@ def artwork(stage, output):
     return art
 
 
-def build(dist, offline, installer=True):
+def build(dist, offline, installer=True, test_installer=False):
     os.chdir(ROOT)
     check(sys.platform == "win32", "Build on Windows x64")
     if (ROOT / ".tools/cargo/bin/cargo.exe").is_file():
@@ -152,7 +152,11 @@ def build(dist, offline, installer=True):
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_bytes(data)
         if installer:
-            setup(stage / NAME, stage, artwork(stage, build_log))
+            art = artwork(stage, build_log)
+            setup(stage / NAME, stage, art)
+            if test_installer:
+                from test_installer import verify
+                verify(stage / NAME, art)
         artifacts = names[1:3] + names[4:]
         checksums = "".join(f"{sha256((stage / n).read_bytes()).hexdigest()}  {n}\n" for n in artifacts)
         (stage / names[3]).write_text(checksums, encoding="utf-8", newline="\n")
@@ -165,6 +169,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--portable-only", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--portable-only", action="store_true")
+    group.add_argument("--test-installer", action="store_true")
     args = parser.parse_args()
-    build(args.out.resolve(), args.offline, not args.portable_only)
+    build(args.out.resolve(), args.offline, not args.portable_only, args.test_installer)
